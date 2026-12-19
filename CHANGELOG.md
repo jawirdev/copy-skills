@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add link/ZIP quick start, session-vs-install distinction, minimal-input routing and a local capability inventory.
+- Make clean-session, evidence-first generalization explicit, with genre-diverse evaluation and a blind-holdout protocol (not executed).
+
 - Add local EBU R128 loudness, silence, RMS rise candidates and reviewed-anchor sync; credit Open Edits.
 - Add seven original adaptable technique cards and validation tests; introduce a real-world benchmark protocol (not measured results).
 

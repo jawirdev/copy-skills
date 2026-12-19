@@ -1,6 +1,6 @@
 # Adaptive editing
 
-A reference is evidence of editing choices, not a contract to copy every choice. Judge an adaptation by whether it serves the user's goal and retains the selected style traits, not by pixel similarity.
+A reference is evidence of editing choices, not a contract to copy every choice. Do not import preferences from unrelated jobs; current brief and explicitly chosen profiles define the target. Judge an adaptation by whether it serves the user's goal and retains the selected style traits, not by pixel similarity.
 
 ## 1. Establish the target
 
@@ -17,6 +17,8 @@ Choose the requested mode; otherwise use adaptive.
 All modes prioritize safety/permissions, hard requirements and basic readability. Next prioritize user-selected traits, then coherent composition, pacing, continuity and technical feasibility. Incidental reference details come last. If hard constraints conflict, present the smallest meaningful trade-off; ask only when the user must decide. Do not silently change mandatory duration, copy, branding, or identities.
 
 ## 2. Translate intent into choices
+
+Use [generalization.md](generalization.md) when a new technique or genre falls outside the examples. Learn the observable mechanism from this project's evidence, then select tools by requirements. Existing cards are optional starting points, never an exhaustive library or a reason to reject unfamiliar styles.
 
 For each significant technique, identify the observed behavior and evidence, likely function and confidence, dependencies and importance to the brief. Decide: preserve, adapt, replace, omit or add. Prefer the least complex change that satisfies the intended function. A change should have a concrete purpose, not novelty for its own sake.
 

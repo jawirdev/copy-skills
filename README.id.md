@@ -6,7 +6,15 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 [English guide](README.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
 
-## Instalasi
+## Mulai tanpa ribet
+
+**Sudah terpasang?** Kirim referensi dan foto/klip sekaligus: “Pakai Copy Skills untuk edit bahan ini seperti video referensi. Sesuaikan sendiri.” Kirim referensi saja jika hanya ingin analisis.
+
+**Belum terpasang?** Di AI yang bisa membaca file, kirim [link GitHub](https://github.com/jawirdev/copy-skills) dan minta AI membaca [SKILL.md](skills/copy-skills/SKILL.md) serta modul terkait. Jika GitHub tidak dapat dibuka, [unduh ZIP repository](https://github.com/jawirdev/copy-skills/archive/refs/heads/main.zip) dan berikan folder skill lengkap (atau ZIP jika AI bisa mengekstraknya). Lampirkan bahan dan brief dalam pesan yang sama. Membaca file tidak berarti memasang skill secara permanen. Jika AI tidak dapat mengakses video atau file, gunakan frame/audio yang bisa dibaca atau host lain.
+
+Skill tidak membutuhkan riwayat chat pembuatnya. AI memeriksa akses media dan alat, bertanya hanya jika informasi penting tidak bisa disimpulkan, serta memakai preferensi proyek yang sedang dikerjakan. Lihat [panduan mulai](skills/copy-skills/references/start.md) dan [analisis gaya baru](skills/copy-skills/references/generalization.md). Penggunaan lintas AI dan genre belum dibuktikan melalui benchmark agent.
+
+## Instalasi (opsional)
 
 Dengan [Agent Skills CLI](https://github.com/vercel-labs/skills) (memerlukan Node.js dan npm):
 

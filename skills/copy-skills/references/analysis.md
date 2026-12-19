@@ -35,3 +35,7 @@ For each important repeated or explicitly requested technique, record the observ
 ## Quantify pacing
 
 Use [pacing-review.md](pacing-review.md) for a second, scene-based candidate detector and reviewed cut statistics. Distinguish shot changes from in-shot visual activity. Compare pacing at equivalent evidence levels and preserve timestamps; do not label every high-change frame a cut.
+
+## Unfamiliar material
+
+Use [generalization.md](generalization.md) for footage outside the examples, mixed formats and previously unseen effects. Identify active tracks and evidence before naming a style. Check what remains unchanged, not only what moves. Do not default to fast cuts, overlays, brand colors, transitions or music simply because earlier projects used them.

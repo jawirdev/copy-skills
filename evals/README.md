@@ -25,3 +25,5 @@ For adaptive cases compare against a literal-copy baseline where feasible. Score
 For fidelity comparisons, record observed timestamp offsets, geometry differences, font candidate uncertainty and which effects were verified. Compare identical source/target conditions; do not conflate a silent rough cut with final output. Store private results outside the repo.
 
 Use the [real-world benchmark protocol](benchmark.md) for controlled baseline comparisons and report each result rather than claiming a blanket match percentage.
+
+For first-time users and unfamiliar references use [generalization and onboarding](generalization.md). Do not include developer memories, earlier project briefs or hidden answer keys in agent inputs.
