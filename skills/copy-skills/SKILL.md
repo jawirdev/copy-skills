@@ -5,7 +5,7 @@ license: MIT
 compatibility: Media access is needed for evidence-based review. Optional local helpers require Python 3.9+, FFmpeg and ffprobe; typography and layer tools also require Pillow and NumPy (requirements.txt). Rendering depends on host capabilities.
 metadata:
   author: jawirdev
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Copy Skills
@@ -25,6 +25,7 @@ Read [start.md](references/start.md) for input and capability routing. Accept on
 - Unfamiliar, mixed or complex editing: [generalization.md](references/generalization.md) for evidence-first analysis and new technique discovery; do not force a genre or existing recipe.
 - Study: [analysis.md](references/analysis.md), [pacing-review.md](references/pacing-review.md) for measured pacing, and [transfer.md](references/transfer.md) when exporting a profile.
 - Apply: [adaptation.md](references/adaptation.md) and [transfer.md](references/transfer.md), then [fidelity.md](references/fidelity.md) for close matching or rendering.
+- Advanced beat or feature-motion estimates: [advanced-analysis.md](references/advanced-analysis.md) with optional [requirements-advanced.txt](requirements-advanced.txt); verify evidence and use basic tools if unavailable.
 - Audio or sound design: [audio.md](references/audio.md) for measurement and sync; [finishing.md](references/finishing.md) for local mixing and render checks.
 - Select or build motion effects: [techniques.md](references/techniques.md) for optional starter cards; adapt rather than force presets.
 - Compare or review: load [pacing-review.md](references/pacing-review.md) and the relevant analysis and fidelity guidance.
@@ -56,7 +57,7 @@ Ask only for missing inputs that prevent the requested work. If reference and ta
    python3 scripts/scan.py reference.mp4 review-v01
    ~~~
 
-   Require Python 3.9+, FFmpeg and ffprobe with signalstats and astats for this helper. If unavailable, use native video access or inspect supplied frames and sound. Review the actual media alongside the measurements. Do not infer cuts or beats from peaks alone. Use scripts/pacing.py for scene candidates, reviewed cut statistics and like-for-like pacing comparisons when useful. Inspect candidate boundaries and distinguish in-shot changes from cuts. When audio matters, use scripts/audio.py to measure loudness and silence and inspect transient candidates from the existing scan; verify sound and timing by listening.
+   Require Python 3.9+, FFmpeg and ffprobe with signalstats and astats for this helper. If unavailable, use native video access or inspect supplied frames and sound. Review the actual media alongside the measurements. Do not infer cuts or beats from peaks alone. Use scripts/pacing.py for scene candidates, reviewed cut statistics and like-for-like pacing comparisons when useful. Inspect candidate boundaries and distinguish in-shot changes from cuts. For detailed within-shot motion, optionally use scripts/motion.py on reviewed frame pairs. For rhythmic music, optionally use scripts/beats.py to estimate beat and spectral onset candidates. When audio matters, use scripts/audio.py to measure loudness and silence and inspect transient candidates from the existing scan; verify sound and timing by listening.
 3. Select relevant analysis tracks from evidence and purpose, including unfamiliar or hybrid techniques. Build the source timeline from start to finish. Examine normal playback, silent visuals, sound alone, then the combined cut. Inspect transition boundaries and tiny changes on consecutive frames at source resolution wherever possible. Include quiet holds. Keep overlapping tracks separate. Treat absence of motion, effects, music or captions as potentially meaningful style evidence, not a gap to fill.
 4. Link each important conclusion to a timestamp and distinguish measured, observed, estimated, interpreted and unknown details. Separate isolated choices from repeated patterns. Infer their likely editing function, with evidence and uncertainty; identify distinctive traits separately from incidental details. Audit important claims against the underlying frames and audio before exporting the profile. Deliver the meaningful findings first, then the detailed records.
 5. Write a reusable style.json following [transfer.md](references/transfer.md) and [example.json](references/example.json) when timing can be established. Use generic roles instead of private names, copied text, paths or source media. If timing is unavailable, supply only supported qualitative rules and list missing measurements. Never borrow values from the example.

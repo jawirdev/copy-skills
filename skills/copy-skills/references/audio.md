@@ -12,7 +12,7 @@ python3 scripts/scan.py reference.mp4 review
 python3 scripts/audio.py onsets review onset-candidates.json
 ~~~
 
-Silence times are relative to the first decoded audio timestamp. Onset candidates use the scan's shared container clock. Do not subtract between these time bases without a verified mapping. Stream start metadata is only a clue; inspect actual timestamps. RMS rises are candidate transients, not confirmed beats. Listen, inspect actual waveform and note uncertain or unavailable audio. A separate spectral beat detector may be used if available and verified; none is bundled.
+Silence times are relative to the first decoded audio timestamp. Onset candidates use the scan's shared container clock. Do not subtract between these time bases without a verified mapping. Stream start metadata is only a clue; inspect actual timestamps. RMS rises are candidate transients, not confirmed beats. Listen, inspect actual waveform and note uncertain or unavailable audio. The optional [advanced analysis helper](advanced-analysis.md) uses librosa for spectral onset and beat estimates; these require listening review and a shared time origin.
 
 ## Anchor and adapt
 
@@ -28,4 +28,4 @@ Nearest pairs and signed offsets are review aids, not automatic semantic matchin
 
 ## Sound design and delivery
 
-Choose an audible function before choosing an effect: anticipation, impact, confirmation, continuity, release, or quiet. Use user-provided or appropriately licensed assets. Avoid layering redundant sounds, masking speech, excessive loudness, or clipping. Use [finishing.md](finishing.md) and scripts/finish.py for explicit local cue mixing, gain, trim and fades. Use a capable editor for ducking, beat placement and more advanced mixes. The audio.py measurement helper itself does not mix or fetch audio. Record track provenance, gain, fades, timing and intentional offsets in the target plan. Check normal-speed playback and measure actual final loudness/peak where available. If only a silent preview can be produced, label it clearly.
+Choose an audible function before choosing an effect: anticipation, impact, confirmation, continuity, release, or quiet. Use user-provided or appropriately licensed assets. Avoid layering redundant sounds, masking speech, excessive loudness, or clipping. Use [finishing.md](finishing.md) and scripts/finish.py for explicit local cue mixing, gain, trim and fades. Use a capable editor for ducking and more advanced mixes; place reviewed beat-related cues with the local finishing helper when suitable. The audio.py measurement helper itself does not mix or fetch audio. Record track provenance, gain, fades, timing and intentional offsets in the target plan. Check normal-speed playback and measure actual final loudness/peak where available. If only a silent preview can be produced, label it clearly.

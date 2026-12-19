@@ -1,2 +1,3 @@
 -r skills/copy-skills/requirements.txt
 PyYAML>=6,<7
+-r skills/copy-skills/requirements-advanced.txt

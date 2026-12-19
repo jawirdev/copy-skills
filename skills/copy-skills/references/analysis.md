@@ -39,3 +39,7 @@ Use [pacing-review.md](pacing-review.md) for a second, scene-based candidate det
 ## Unfamiliar material
 
 Use [generalization.md](generalization.md) for footage outside the examples, mixed formats and previously unseen effects. Identify active tracks and evidence before naming a style. Check what remains unchanged, not only what moves. Do not default to fast cuts, overlays, brand colors, transitions or music simply because earlier projects used them.
+
+## Optional advanced measurements
+
+Use [advanced-analysis.md](advanced-analysis.md) for regional apparent motion, scale/rotation estimates and spectral beat candidates. Review correspondence and timestamps; do not infer camera motion, playback speed or confirmed musical beats solely from the estimates.

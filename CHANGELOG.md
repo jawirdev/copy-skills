@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add optional local librosa beat/onset estimates and OpenCV forward/backward feature motion with robust regional similarity transforms, reviewed time bases and synthetic regression tests (development 0.8.0). No new mandatory runtime dependency.
+
 - Add local audio finishing with explicit cue trims, gain, fades, sample delays, limiting and encoded technical checks; preserve original video frames and require explicit existing-audio replacement (development 0.7.0).
 
 - Add nonblocking, project-scoped version awareness and an optional read-only update checker; introduce development version 0.6.0 (not a stable release).

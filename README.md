@@ -59,7 +59,7 @@ The optional local [pacing helper](skills/copy-skills/references/pacing-review.m
 
 ## Audio and technique cards
 
-Use the [audio guide](skills/copy-skills/references/audio.md) for local loudness, silence, RMS-rise candidates and reviewed-anchor sync. Use the [technique library](skills/copy-skills/references/techniques.md) for seven original, adaptable layer recipes. [Local finishing](skills/copy-skills/references/finishing.md) supports explicit audio cues, gain, fades and verified MP4 muxing using FFmpeg. Automatic musical beat identification, ducking and advanced mixing are not bundled. See [benchmark protocol](evals/benchmark.md) for real-world evaluation targets; results are not yet established.
+Use the [audio guide](skills/copy-skills/references/audio.md) for local loudness, silence, RMS-rise candidates and reviewed-anchor sync. Use the [technique library](skills/copy-skills/references/techniques.md) for seven original, adaptable layer recipes. [Local finishing](skills/copy-skills/references/finishing.md) supports explicit audio cues, gain, fades and verified MP4 muxing using FFmpeg. [Optional advanced analysis](skills/copy-skills/references/advanced-analysis.md) estimates beats/onsets with librosa and regional apparent motion with OpenCV. These estimates need review; automatic ducking, optical-flow rendering and advanced mixing are not bundled. See [benchmark protocol](evals/benchmark.md) for real-world evaluation targets; results are not yet established.
 
 ## Local helpers
 
