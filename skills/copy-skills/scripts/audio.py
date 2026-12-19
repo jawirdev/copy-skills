@@ -69,7 +69,7 @@ def measure(source):
            "-vn", "-sn", "-dn", "-af",
            "asetpts=PTS-STARTPTS,ebur128=peak=true,silencedetect=noise=-38dB:d=0.35",
            "-f", "null", "-"]
-    log = subprocess.run(cmd, capture_output=True, text=True, check=True).stderr
+    log = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", check=True).stderr
     intervals, pending = parse_silences(log)
     return {"audio_status": "measured", "stream_index": stream["index"],
             "time_origin": "first_decoded_audio_pts",
@@ -85,7 +85,7 @@ def measure(source):
 def onsets(scan_dir, rise_db=8, min_gap_ms=80):
     """Find RMS rises in existing 10 ms scan windows, not spectral onsets."""
     scan_dir = Path(scan_dir)
-    meta = json.loads((scan_dir / "scan.json").read_text(encoding="utf-8"))
+    meta = json.loads((scan_dir / "scan.json").read_text(encoding="utf-8-sig"))
     if meta.get("audio_index") is None:
         return {"audio_status": "absent", "candidates": []}
     if not math.isfinite(rise_db) or rise_db <= 0 or type(min_gap_ms) is not int or min_gap_ms < 10:
@@ -225,9 +225,9 @@ if __name__ == "__main__":
     elif args.command == "onsets":
         result = onsets(args.scan_dir, args.rise_db, args.min_gap_ms)
     elif args.command == "cues":
-        result = cue_report(json.loads(args.plan.read_text(encoding="utf-8")))
+        result = cue_report(json.loads(args.plan.read_text(encoding="utf-8-sig")))
     else:
-        data = json.loads(args.anchors.read_text(encoding="utf-8"))
+        data = json.loads(args.anchors.read_text(encoding="utf-8-sig"))
         result = sync(data["audio_ms"], data["visual_ms"])
     with args.output.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, allow_nan=False)

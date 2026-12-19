@@ -182,5 +182,5 @@ if __name__=="__main__":
     p.add_argument("--trusted-project",action="store_true")
     p.add_argument("--timeout",type=int,default=300)
     a=p.parse_args()
-    spec=json.loads(a.plan.read_text(encoding="utf-8"))
+    spec=json.loads(a.plan.read_text(encoding="utf-8-sig"))
     print(json.dumps(render(a.project,spec,a.output,a.trusted_project,a.timeout),indent=2))

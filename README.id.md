@@ -14,6 +14,8 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 Skill tidak membutuhkan riwayat chat pembuatnya. AI memeriksa akses media dan alat, bertanya hanya jika informasi penting tidak bisa disimpulkan, serta memakai preferensi proyek yang sedang dikerjakan. Lihat [panduan mulai](skills/copy-skills/references/start.md) dan [analisis gaya baru](skills/copy-skills/references/generalization.md). Penggunaan lintas AI dan genre belum dibuktikan melalui benchmark agent.
 
+Buka [matriks kompatibilitas dan hasil pengujian](evals/compatibility.md) untuk lokasi instalasi, batas tiap platform dan pilihan saat alat tidak tersedia. Contoh singkat, “Ikuti gerakan A, gunakan musik B dan pakai fotoku untuk visualnya.” Tanpa bahan, coba “Buat judul tiga detik dari bentuk sederhana.”
+
 Lihat [hasil pengukuran performa](evals/performance.md) untuk waktu, RAM, penyimpanan sementara dan perbandingan hasil. [Panduan render](skills/copy-skills/references/render-reliability.md) menjelaskan pratinjau, jumlah worker dan pemulihan bagian yang gagal.
 
 ## Instalasi (opsional)

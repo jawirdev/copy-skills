@@ -13,7 +13,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "copy-skills" / "scri
 sys.path.insert(0, str(SCRIPTS))
 from audio import cue_report, sync
 from beats import analyze, SR
-from finish import mix, validate, streams
+from finish import duck, mix, validate, streams
 
 
 def pair(**changes):
@@ -185,6 +185,22 @@ class DuckingTests(unittest.TestCase):
                 mix(base, p, dict.fromkeys(["key", "bed", "fx"], tone), output)
             self.assertFalse(output.exists())
 
+    def test_truncated_compressor_output_is_not_published(self):
+        def shortened(graph, spec, labels, samples):
+            outputs = duck(graph, spec, labels, samples)
+            graph.append("[ducked]atrim=end_sample=48000[short]")
+            return ["[short]" if x == "[ducked]" else x for x in outputs]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            base, tone, output = d/"base.mp4", d/"tone.wav", d/"result.mp4"
+            ff("-f", "lavfi", "-i", "color=black:s=160x90:r=30:d=2", "-c:v", "libx264", base)
+            ff("-f", "lavfi", "-i", "sine=frequency=400:sample_rate=48000:duration=2", tone)
+            with patch("finish.duck", side_effect=shortened), self.assertRaisesRegex(
+                    ValueError, "audio duration"):
+                mix(base, mix_plan(), dict.fromkeys(["key", "bed", "fx"], tone), output)
+            self.assertFalse(output.exists())
+
     def test_encoded_mix_recovery_and_flash_sync(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
@@ -218,7 +234,8 @@ class DuckingTests(unittest.TestCase):
                                      (710, 790, 1200), (710, 790, 2600)]:
                 ref = tone(before, start, end, freq)
                 self.assertGreater(ref, .05)
-                self.assertAlmostEqual(tone(after, start, end, freq)/ref, 1, delta=.04)
+                self.assertAlmostEqual(tone(after, start, end, freq)/ref, 1, delta=.04,
+                                       msg=f"{freq} Hz at {start}–{end} ms")
             self.assertLess(tone(after, 710, 790, 400)/tone(before, 710, 790, 400), .5)
             frames = np.frombuffer(ff("-i", active, "-pix_fmt", "gray", "-f", "rawvideo", "-"),
                                    np.uint8).reshape((-1, 160*90))

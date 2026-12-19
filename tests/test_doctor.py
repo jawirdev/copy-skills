@@ -27,6 +27,9 @@ class DoctorTests(unittest.TestCase):
             result = inventory()
             self.assertTrue(result["executables_on_path"]["ffmpeg"])
             self.assertFalse(result["executables_on_path"]["ffprobe"])
+            self.assertEqual(result["missing_for"]["scan"], ["ffprobe"])
+            self.assertEqual(result["missing_for"]["roughcut"], [])
+            self.assertIn("numpy", result["missing_for"]["layers"])
             self.assertEqual(set(result["optional_python_modules"].values()), {"unknown"})
 
     def test_cli_json(self):

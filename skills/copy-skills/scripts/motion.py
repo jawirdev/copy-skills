@@ -142,7 +142,7 @@ if __name__ == "__main__":
     p.add_argument("manifest", type=Path)
     p.add_argument("output", type=Path)
     a = p.parse_args()
-    spec = json.loads(a.manifest.read_text(encoding="utf-8"))
+    spec = json.loads(a.manifest.read_text(encoding="utf-8-sig"))
     result = sequence(spec, a.manifest.resolve().parent)
     with a.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2, allow_nan=False)

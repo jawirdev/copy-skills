@@ -133,7 +133,7 @@ if __name__=="__main__":
     p.add_argument("manifest",type=Path)
     p.add_argument("report",type=Path)
     a=p.parse_args()
-    spec=json.loads(a.manifest.read_text(encoding="utf-8"))
+    spec=json.loads(a.manifest.read_text(encoding="utf-8-sig"))
     samples,fonts=load_samples(spec,a.manifest.resolve().parent)
     result=review(samples,fonts)
     with a.report.open("x",encoding="utf-8") as f:

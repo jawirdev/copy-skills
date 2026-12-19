@@ -27,14 +27,20 @@ Inspect what is actually accessible, not the host's advertised product tier. Che
 python3 scripts/doctor.py
 ~~~
 
-This inventories local Python, executable names on PATH and module discovery. It does not install anything, verify codec support, load the user's media, detect an AI's native media capabilities or guarantee rendering. Test the chosen tool on actual permitted inputs when needed. No API keys or cloud accounts are required by bundled local helpers. Do not automatically install dependencies, download models or send files to external tools; explain optional setup only if necessary and ask for consent when required.
+Use the available Python 3.9+ launcher (e.g. `py -3` on Windows). Quote paths. Write project files outside the package. Save plans as UTF-8 JSON. The bundled readers accept a UTF-8 BOM. Keep external engine props BOM-free.
+
+Check `meets_minimum` and `missing_for` per task. An empty list only means the names were found. Imports, codecs, filters, fonts and output permissions still need verification. Planning with retime.py and fit_holds.py needs only Python. Without Python, use host tools or an editable timeline. Test the chosen tool on actual permitted inputs when needed. No API keys or cloud accounts are required by bundled local helpers. Do not automatically install dependencies, download models or send files to external tools; explain optional setup only if necessary and ask for consent when required.
 
 | Actual available access | Honest deliverable |
 | --- | --- |
 | Original video/audio plus execution and capable editor | Analysis, target edit and verified render as requested |
 | Original media with no renderer | Evidence-based analysis and an implementation plan or supported editable project |
 | Sampled frames with timestamps only | Partial visual analysis; mark missing frames/audio and avoid exact sync claims |
-| Text brief only | Concept/storyboard or plan; no observed reference claims |
+| Audio only | Map supported cues. Mark visual style unknown. Plan or create authorized original visuals. |
+| Damaged or low-resolution input | Use readable intervals. Mark gaps and avoid inferring detail from upscaling. |
+| Text brief only | Plan or make an original edit with authorized generated elements if requested and feasible. No reference claims. |
 | No readable skill files | Explain missing access, request the package or continue without claiming Copy Skills was loaded |
+
+For multilingual text verify glyphs, direction, shaping and reading time at target size. If the available font or engine fails, use a supported substitute or supply editable copy and flag the unverified layout. Preserve wording unless changes are authorized.
 
 Return the requested result first in plain language, with technical detail or files when useful. Report actual capabilities and coverage, important assumptions, limitations and the next action only if blocked. Keep the output useful to a beginner while retaining time-coded evidence and editable artifacts for professional users. Never claim a rendered MP4 when only a plan exists.

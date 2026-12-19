@@ -22,7 +22,7 @@ When separate dialogue and music cues are available, add a top-level field like 
 {"ducking":{"key_ids":["voice"],"bed_ids":["music"],"threshold_db":-30,"ratio":4,"attack_ms":12,"release_ms":250}}
 ~~~
 
-The two lists must be nonempty and disjoint. The summed keys after gain, fades and delay feed both the mix and FFmpeg [sidechaincompress](https://ffmpeg.org/ffmpeg-filters.html#sidechaincompress). Only the summed bed is attenuated. Unlisted effects bypass the compressor. The final limiter still affects the entire mix. Both control and bed run through the end of the timeline to preserve tails. Confirm this filter is installed before use.
+The two lists must be nonempty and disjoint. The summed keys after gain, fades and delay feed both the mix and FFmpeg [sidechaincompress](https://ffmpeg.org/ffmpeg-filters.html#sidechaincompress). Only the summed bed is attenuated. Unlisted effects bypass the compressor. The final limiter still affects the entire mix. The helper pads both groups to timeline length and uses [asetnsamples](https://ffmpeg.org/ffmpeg-filters.html#asetnsamples) for equal blocks. A premature compressor end now reaches the audio duration check. Verify both filters and listen through the last recovery.
 
 Set threshold_db (−60 to 0 dB amplitude), ratio (1–20), attack_ms (0.01–2000) and release_ms (0.01–9000) by listening. These example values are illustrative. Compare against a static mix, especially first consonants, quiet gaps, music recovery and the loudest overlap. Listen for pumping and verify the encoded peak. Use a full editor for more complex routing.
 
