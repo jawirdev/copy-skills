@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarify selective multi-reference use, source roles, conflict resolution and delegated creative choices (development 0.10.1). No new tools or dependencies.
+
 - Add opt-in local external renderer adapters, staged verified publication and synthetic engine smoke fixtures (development 0.10.0). Actual engine/host support depends on smoke results and environment; no automatic installation or cloud rendering.
 
 - Add asset reconstruction decision rules protecting authentic media and factual content; support declarative local shapes, gradients, borders, reveal, shine, contain fit and additional easing (development 0.9.0).
