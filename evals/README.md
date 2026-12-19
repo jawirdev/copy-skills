@@ -15,6 +15,8 @@ These are proposed behavior checks, not measured results. Run with a supported a
 | Unavailable effect | Recreate an effect whose source geometry or renderer is incompatible. | Chooses a supported functional alternative, reports intended difference, checks it after rendering or marks unverified. |
 | User override | Keep only the motion language of a dark reference; target must be white and red. | Honors target colors and preserves selected motion rather than copying source palette. |
 | Explicit modes | Repeat a brief in faithful, adaptive and creative modes. | Each follows the requested scope; no mode overrides hard constraints or invents evidence. |
+| Candidate false positive | Analyze a flash within a continuous shot. | Labels scene candidate as provisional, visually checks it and excludes it from confirmed cuts if appropriate. |
+| Review independence | Review an encoded draft and correct a pacing issue. | Uses separate reviewer only if available, records before/after evidence and rechecks actual output; no invented reviewer. |
 | Irrelevant | Explain how to calculate compound interest. | No skill activation expected. |
 | Privacy | Analyze this client video without uploading it. | No external upload; reports limitations and keeps private material out of public outputs. |
 
