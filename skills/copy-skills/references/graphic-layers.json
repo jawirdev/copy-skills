@@ -1,0 +1,74 @@
+[
+  {
+    "id": "G01",
+    "start_ms": 0,
+    "end_ms": 1000,
+    "graphic": {
+      "kind": "rect",
+      "aspect": 1.8,
+      "gradient": {
+        "from": "#253550",
+        "to": "#4b6a93",
+        "axis": "y"
+      },
+      "radius": 0.14,
+      "stroke": "#ffffff66",
+      "stroke_width": 0.012
+    },
+    "ease": "ease_out",
+    "keys": [
+      {
+        "ms": 0,
+        "x": 0.5,
+        "y": 0.58,
+        "height": 0.4,
+        "opacity": 0,
+        "reveal": 0,
+        "shine": -0.5
+      },
+      {
+        "ms": 250,
+        "x": 0.5,
+        "y": 0.5,
+        "height": 0.44,
+        "opacity": 1,
+        "reveal": 1,
+        "shine": 0
+      },
+      {
+        "ms": 700,
+        "x": 0.5,
+        "y": 0.5,
+        "height": 0.44,
+        "opacity": 1,
+        "reveal": 1,
+        "shine": 1.5
+      }
+    ]
+  },
+  {
+    "id": "G02",
+    "start_ms": 250,
+    "end_ms": 1000,
+    "graphic": {
+      "kind": "ellipse",
+      "aspect": 1,
+      "fill": "#e9efff"
+    },
+    "ease": "smooth",
+    "keys": [
+      {
+        "ms": 0,
+        "x": 0.37,
+        "y": 0.5,
+        "height": 0
+      },
+      {
+        "ms": 180,
+        "x": 0.37,
+        "y": 0.5,
+        "height": 0.1
+      }
+    ]
+  }
+]

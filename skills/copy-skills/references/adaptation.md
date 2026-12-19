@@ -18,6 +18,8 @@ All modes prioritize safety/permissions, hard requirements and basic readability
 
 ## 2. Translate intent into choices
 
+Use [asset-design.md](asset-design.md) to decide which supplied components to keep, refine or reconstruct. Editable graphics may be rebuilt when beneficial, but preserve original photos/footage, factual content and identity. Use [visual-effects.md](visual-effects.md) for supported local graphic construction.
+
 Use [generalization.md](generalization.md) when a new technique or genre falls outside the examples. Learn the observable mechanism from this project's evidence, then select tools by requirements. Existing cards are optional starting points, never an exhaustive library or a reason to reject unfamiliar styles.
 
 For each significant technique, identify the observed behavior and evidence, likely function and confidence, dependencies and importance to the brief. Decide: preserve, adapt, replace, omit or add. Prefer the least complex change that satisfies the intended function. A change should have a concrete purpose, not novelty for its own sake.

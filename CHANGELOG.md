@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add asset reconstruction decision rules protecting authentic media and factual content; support declarative local shapes, gradients, borders, reveal, shine, contain fit and additional easing (development 0.9.0).
+
 - Add optional local librosa beat/onset estimates and OpenCV forward/backward feature motion with robust regional similarity transforms, reviewed time bases and synthetic regression tests (development 0.8.0). No new mandatory runtime dependency.
 
 - Add local audio finishing with explicit cue trims, gain, fades, sample delays, limiting and encoded technical checks; preserve original video frames and require explicit existing-audio replacement (development 0.7.0).
