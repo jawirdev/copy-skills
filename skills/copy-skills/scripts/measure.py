@@ -4,6 +4,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 
 from PIL import Image
 
@@ -12,12 +13,38 @@ def frame(path, index):
     if not path.is_file() or index < 0:
         raise ValueError("Choose a local file and a nonnegative frame index.")
     data = subprocess.check_output([
-        "ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe",
+        "ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
         "-i", str(path.resolve()), "-map", "0:V:0", "-vf", f"select=eq(n\\,{index})",
-        "-frames:v", "1", "-c:v", "png", "-f", "image2pipe", "pipe:1"])
+        "-frames:v", "1", "-c:v", "png", "-f", "image2pipe", "pipe:1"], timeout=180)
     if not data:
         raise ValueError("Frame outside the decoded video.")
     return Image.open(BytesIO(data)).convert("L")
+
+
+def frames(path, indices):
+    """Decode a small selection once in presentation order, without CFR duplication."""
+    wanted = sorted(set(indices))
+    if (not path.is_file() or not 1 <= len(wanted) <= 6 or
+            any(type(i) is not int or not 0 <= i <= 100000 for i in wanted)):
+        raise ValueError("Expected 1–6 local decoded frame indices.")
+    if len(wanted) == 1:
+        return {wanted[0]: frame(path, wanted[0])}
+    expr = "+".join(f"eq(n\\,{i})" for i in wanted)
+    # Keep FFmpeg's native PNG conversion, including high-depth input behavior.
+    with TemporaryDirectory() as work:
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n",
+                        "-protocol_whitelist", "file", "-i", str(path.resolve()),
+                        "-map", "0:V:0", "-vf", "select="+expr, "-fps_mode", "passthrough",
+                        "-frames:v", str(len(wanted)), "-threads:v", "1", "-c:v", "png",
+                        "-start_number", "0", "%d.png"], cwd=work, check=True, timeout=180)
+        result = {}
+        for pos, index in enumerate(wanted):
+            png = Path(work)/f"{pos}.png"
+            if not png.is_file():
+                raise ValueError("Frame outside the decoded video.")
+            with Image.open(png) as im:
+                result[index] = im.convert("L")
+        return result
 
 
 def isolate(image, box, threshold, light=False, deskew=0):

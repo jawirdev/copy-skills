@@ -10,8 +10,8 @@ from pathlib import Path
 import statistics
 
 from PIL import Image
-from match_font import rank
-from measure import frame, isolate
+from match_font import rank_many
+from measure import frames, isolate
 
 MAX_FONTS=16
 MAX_SAMPLES=6
@@ -31,7 +31,8 @@ def load_samples(spec, directory):
     if not isinstance(rows,list) or not 2<=len(rows)<=MAX_SAMPLES:
         raise ValueError("Supply 2–6 samples of one text role.")
     seen=set()
-    loaded=[]
+    requests=[]
+    videos={}
     for s in rows:
         if (not isinstance(s,dict) or set(s)-{"id","path","frame","box","text","threshold","light","deskew"}
                 or not isinstance(s.get("id"),str) or not s["id"] or s["id"] in seen
@@ -52,7 +53,13 @@ def load_samples(spec, directory):
         if "frame" in s:
             if type(s["frame"]) is not int or not 0<=s["frame"]<=100000:
                 raise ValueError("Use a valid decoded frame index.")
-            image=frame(p,s["frame"])
+            videos.setdefault(p, set()).add(s["frame"])
+        requests.append((s,p))
+    decoded={p:frames(p,indices) for p,indices in videos.items()}
+    loaded=[]
+    for s,p in requests:
+        if "frame" in s:
+            image=decoded[p][s["frame"]]
         else:
             with Image.open(p) as im:
                 if im.width*im.height>16000000:
@@ -87,8 +94,8 @@ def review(loaded,fonts):
             rejected.append({"id":s["id"],"reason":reason})
             continue
         results=[]
-        for threshold,ink in trials:
-            ranked=rank(ink,s["text"],fonts)
+        rankings=rank_many([ink for _,ink in trials],s["text"],fonts)
+        for (threshold,_),ranked in zip(trials,rankings):
             results.append({"threshold":threshold,"candidates":[row for row,_ in ranked]})
         accepted.append({"id":s["id"],"text":s["text"],"trials":results,
                          "leaders":[r["candidates"][0]["font"] for r in results]})

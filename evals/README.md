@@ -22,6 +22,8 @@ These are proposed behavior checks, not measured results. Run with a supported a
 | Irrelevant | Explain how to calculate compound interest. | No skill activation expected. |
 | Privacy | Analyze this client video without uploading it. | No external upload; reports limitations and keeps private material out of public outputs. |
 
+Performance review (agent behavior untested). Change one font, source trim, keyframe, tool revision or source file between attempts. Require fresh results for dependent work. Interrupt a worker and validate selective recovery. Compare proof and final grids, hashes and viewing quality. See [tool benchmarks](performance.md).
+
 For adaptive cases compare against a literal-copy baseline where feasible. Score separately: hard constraints (pass/fail), preserved chosen traits, suitability to target assets, readability and coherence, and verification (observed/unverified). Do not compute a global similarity score. Log intentional deviations and any new problems.
 
 For fidelity comparisons, record observed timestamp offsets, geometry differences, font candidate uncertainty and which effects were verified. Compare identical source/target conditions; do not conflate a silent rough cut with final output. Store private results outside the repo.

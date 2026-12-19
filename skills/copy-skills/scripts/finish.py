@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from audio import measure
+from audio import parse_levels
 
 RATE = 48000
 MAX_CUES = 32
@@ -140,14 +140,33 @@ def extract(source, cue, output):
         raise ValueError(f"Cue {cue['id']} exceeds decoded source audio; trim or supply a longer asset.")
 
 
+def decode_check(path, meter=False, hash_frames=False, timeout=None):
+    """Decode all mapped streams once, optionally hash video and meter first audio."""
+    cmd = FF + ["-hide_banner", "-nostats"]
+    if meter:
+        cmd += ["-v", "info"]
+    if hash_frames:
+        cmd += ["-noautorotate"]
+    cmd += input_args(path) + ["-map", "0:V:0"]
+    if hash_frames:
+        cmd += ["-fps_mode", "passthrough", "-c:v", "rawvideo", "-threads:v", "1",
+                "-f", "hash", "-hash", "sha256", "-"]
+    if meter or not hash_frames:
+        cmd += ["-map", "0:a?"]
+        if meter:
+            cmd += ["-filter:a:0", "asetpts=PTS-STARTPTS,ebur128=peak=true:framelog=verbose"]
+        cmd += ["-f", "null", "-"]
+    result = subprocess.run(cmd, capture_output=True, text=True, errors="replace",
+                            check=True, timeout=timeout)
+    return parse_levels(result.stderr) if meter else None, result.stdout.strip()
+
+
 def video_hash(path):
-    # Hash decoded frames, not container bytes; timing is checked separately.
-    return subprocess.check_output(FF + ["-noautorotate"] + input_args(path) + [
-        "-map", "0:V:0", "-an", "-sn", "-dn", "-fps_mode", "passthrough",
-        "-c:v", "rawvideo", "-threads", "1", "-f", "hash", "-hash", "sha256", "-"], text=True).strip()
+    return decode_check(path, hash_frames=True)[1]
 
 
-def verify(path, expected_ms=None, audio="any", width=None, height=None, max_peak=-1.0):
+def verify(path, expected_ms=None, audio="any", width=None, height=None, max_peak=-1.0,
+           *, compare_base=None):
     path = local(path)
     if audio not in ("any", "present", "absent"):
         raise ValueError("audio must be any, present or absent.")
@@ -169,12 +188,17 @@ def verify(path, expected_ms=None, audio="any", width=None, height=None, max_pea
         issues.append("Unexpected audio presence.")
     if len(audios) > 1:
         issues.append("Multiple audio streams: review each stream in a full editor.")
-    # Decode entire output, not merely ffprobe headers.
-    subprocess.run(FF + input_args(path) + [
-        "-map", "0:V:0", "-map", "0:a?", "-sn", "-dn", "-f", "null", "-"], check=True)
-    levels = None
+    levels, digest = decode_check(path, bool(audios), compare_base is not None)
+    if compare_base is not None:
+        if not digest or video_hash(compare_base) != digest:
+            issues.append("Decoded video frames changed during audio finishing.")
+        if audios:
+            start = float(audios[0].get("start_time", "nan"))
+            if not math.isfinite(start) or abs(start) > .001:
+                issues.append("Encoded mix does not start at zero within 1 ms.")
+            if abs(duration_ms(audios[0]) - ms) > 25:
+                issues.append("Encoded audio duration differs from target by more than 25 ms.")
     if audios:
-        levels = measure(path)["measurements"]
         peak = levels.get("true_peak_dbfs")
         if peak is None:
             issues.append("True peak could not be measured.")
@@ -184,6 +208,11 @@ def verify(path, expected_ms=None, audio="any", width=None, height=None, max_pea
             "video_ms": ms, "width": v["width"], "height": v["height"],
             "audio_streams": len(audios), "audio_levels": levels, "issues": issues,
             "scope": "Decode, declared dimensions/duration, audio presence and peak; not a creative or sync review."}
+
+
+def _revision(source):
+    st = source.stat()
+    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
 def mix(base, plan, assets, output):
@@ -208,9 +237,17 @@ def mix(base, plan, assets, output):
     with TemporaryDirectory(dir=output.parent) as directory:
         work = Path(directory)
         inputs, graph, by_id = [], [], {}
+        # Only identical decoded slices share storage. Gains, fades and delays stay independent.
+        slices = {}
+        versions = {source: _revision(source) for source in set(assets.values())}
         for i, cue in enumerate(cues, 1):
-            raw = work / f"cue-{i}.f32"
-            extract(assets[cue["asset"]], cue, raw)
+            source = assets[cue["asset"]]
+            key = source, cue["source_in_ms"], cue["duration_ms"]
+            if key not in slices:
+                raw = work / f"cue-{i}.f32"
+                extract(source, cue, raw)
+                slices[key] = raw
+            raw = slices[key]
             inputs += ["-f", "f32le", "-ar", str(RATE), "-ac", "2", *input_args(raw)]
             count = cue["duration_ms"] * 48
             filters = [f"volume={cue['gain_db']}dB"]
@@ -223,6 +260,8 @@ def mix(base, plan, assets, output):
             label = f"[a{i}]"
             graph.append(f"[{i}:a:0]" + ",".join(filters) + label)
             by_id[cue["id"]] = label
+        if any(_revision(source) != version for source, version in versions.items()):
+            raise ValueError("Source changed during extraction. Restart with stable inputs.")
         samples = total * 48
         labels = (duck(graph, plan["ducking"], by_id, samples)
                   if "ducking" in plan else list(by_id.values()))
@@ -235,15 +274,8 @@ def mix(base, plan, assets, output):
             "-filter_complex", ";".join(graph), "-map", "0:V:0", "-map", "[mix]",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-map_metadata", "-1",
             "-map_chapters", "-1", "-movflags", "+faststart", str(tmp)], check=True)
-        report = verify(tmp, total, "present", videos[0]["width"], videos[0]["height"])
-        _, audio_streams = streams(tmp)
-        start = float(audio_streams[0].get("start_time", "nan"))
-        if not math.isfinite(start) or abs(start) > .001:
-            report["issues"].append("Encoded mix does not start at zero within 1 ms.")
-        if abs(duration_ms(audio_streams[0]) - total) > 25:
-            report["issues"].append("Encoded audio duration differs from target by more than 25 ms.")
-        if video_hash(base) != video_hash(tmp):
-            report["issues"].append("Decoded video frames changed during audio finishing.")
+        report = verify(tmp, total, "present", videos[0]["width"], videos[0]["height"],
+                        compare_base=base)
         if report["issues"]:
             raise ValueError("Final technical verification failed: " + "; ".join(report["issues"]))
         os.link(tmp, output)

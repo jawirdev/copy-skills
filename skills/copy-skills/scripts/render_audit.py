@@ -11,15 +11,12 @@ import math
 from pathlib import Path
 import re
 import subprocess
-import sys
-from tempfile import TemporaryDirectory
 
-from finish import streams, local, input_args
+from finish import decode_check, streams, local, input_args
 
 MAX_FRAMES = 36000
 MAX_SECONDS = 600
 TIMEOUT = 180
-SCRIPTS = Path(__file__).resolve().parent
 
 
 def rate(value):
@@ -132,16 +129,8 @@ def audit(path,spec,peak=True):
                "end_minus_video_ms":float(start+duration-video_duration*1000),
                "tolerance_ms":tolerance}
     # Full decode catches errors not expressed by stream metadata.
-    subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror",*input_args(path),
-                    "-map","0:V:0","-map","0:a?","-sn","-dn","-f","null","-"],
-                   check=True,timeout=TIMEOUT)
-    if peak and audios and len(audios)==1:
-        # Reuse the existing audio measurement rather than inventing a second meter.
-        with TemporaryDirectory() as tmp:
-            output=Path(tmp)/"levels.json"
-            subprocess.run([sys.executable,str(SCRIPTS/"audio.py"),"measure",str(path),str(output)],
-                           check=True,timeout=TIMEOUT)
-            levels=json.loads(output.read_text(encoding="utf-8"))["measurements"]
+    levels,_=decode_check(path, meter=peak and len(audios)==1, timeout=TIMEOUT)
+    if levels is not None:
         true_peak=levels.get("true_peak_dbfs")
         audio["true_peak_dbfs"]=true_peak
         if true_peak is None or true_peak>-1:
