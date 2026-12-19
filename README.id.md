@@ -47,6 +47,10 @@ Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sed
 | Durasi animasi teks | 240 ms | 240 ms |
 | Awal pesan penutup | 4,000 dtk | 8,000 dtk |
 
+## Pacing terukur dan review
+
+[Alat pacing](skills/copy-skills/references/pacing-review.md) menyediakan kandidat cut, statistik durasi shot, distribusi tempo, dan perbandingan referensi dengan target. Sebagian kode MIT diadaptasi dari Open Edits dan REAV; lihat [atribusi dan lisensi](skills/copy-skills/THIRD_PARTY_NOTICES.md). Review terpisah digunakan bila tersedia, dengan bukti render sebelum/sesudah. Kandidat cut dan angka perbandingan bukan bukti kualitas editing secara langsung.
+
 ## Coba alat lokal
 
 Jalankan dari folder utama repo dengan Python 3.9+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tiga perintah dasar ini cukup memakai pustaka standar Python. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.

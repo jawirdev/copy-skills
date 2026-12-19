@@ -13,9 +13,9 @@ Respond in the user's language. Follow their project brief over any pattern in a
 
 ## Load only the resources you need
 
-- Study: [analysis.md](references/analysis.md) and [transfer.md](references/transfer.md) when exporting a profile.
+- Study: [analysis.md](references/analysis.md), [pacing-review.md](references/pacing-review.md) for measured pacing, and [transfer.md](references/transfer.md) when exporting a profile.
 - Apply: [adaptation.md](references/adaptation.md) and [transfer.md](references/transfer.md), then [fidelity.md](references/fidelity.md) for close matching or rendering.
-- Compare or review: load the analysis and fidelity guidance relevant to the requested evidence.
+- Compare or review: load [pacing-review.md](references/pacing-review.md) and the relevant analysis and fidelity guidance.
 - Use [requirements.txt](requirements.txt) only for optional local typography and layer tools. Basic analysis, retiming and rough-cut helpers use the Python standard library plus FFmpeg where needed.
 
 ## Adaptation by default
@@ -44,9 +44,9 @@ Ask only for missing inputs that prevent the requested work. If reference and ta
    python3 scripts/scan.py reference.mp4 review-v01
    ~~~
 
-   Require Python 3.9+, FFmpeg and ffprobe with signalstats and astats for this helper. If unavailable, use native video access or inspect supplied frames and sound. Review the actual media alongside the measurements. Do not infer cuts or beats from peaks alone.
+   Require Python 3.9+, FFmpeg and ffprobe with signalstats and astats for this helper. If unavailable, use native video access or inspect supplied frames and sound. Review the actual media alongside the measurements. Do not infer cuts or beats from peaks alone. Use scripts/pacing.py for scene candidates, reviewed cut statistics and like-for-like pacing comparisons when useful. Inspect candidate boundaries and distinguish in-shot changes from cuts.
 3. Build the source timeline from start to finish. Examine normal playback, silent visuals, sound alone, then the combined cut. Inspect transition boundaries and tiny changes on consecutive frames at source resolution wherever possible. Include quiet holds. Keep overlapping tracks separate.
-4. Link each important conclusion to a timestamp and distinguish measured, observed, estimated, interpreted and unknown details. Separate isolated choices from repeated patterns. Infer their likely editing function, with evidence and uncertainty; identify distinctive traits separately from incidental details. Deliver the meaningful findings first, then the detailed records.
+4. Link each important conclusion to a timestamp and distinguish measured, observed, estimated, interpreted and unknown details. Separate isolated choices from repeated patterns. Infer their likely editing function, with evidence and uncertainty; identify distinctive traits separately from incidental details. Audit important claims against the underlying frames and audio before exporting the profile. Deliver the meaningful findings first, then the detailed records.
 5. Write a reusable style.json following [transfer.md](references/transfer.md) and [example.json](references/example.json) when timing can be established. Use generic roles instead of private names, copied text, paths or source media. If timing is unavailable, supply only supported qualitative rules and list missing measurements. Never borrow values from the example.
 
 ## Apply and check
@@ -67,4 +67,4 @@ Ask only for missing inputs that prevent the requested work. If reference and ta
 
    This optional helper uses FFmpeg with libx264. It fits square-pixel SDR sources with black padding, cuts from each clip's start and holds the last frame if needed. It ignores overlays and sound. Check the preview duration, framing and all shot boundaries. Use a full editor for other source types, custom trims and final production.
 4. For supported image and text effects, build a target layer recipe and use scripts/layers.py as described in [fidelity.md](references/fidelity.md). Match motion, type, masks and sound using a full editor or custom renderer where necessary. Track missing layers explicitly.
-5. Use the available editor or renderer to implement the target plan when requested. Use fresh output paths. Check playback, duration, first and last frames, text, effects and cue offsets against the intended target and selected reference traits. Verify each important adaptation on the actual output; an intentional change is not an error if it fulfills its purpose. Reject a change that creates a new problem. Correct and render again when needed. If an exact recreation is infeasible, choose and disclose the closest useful alternative; do not claim unverified fidelity. State the deliverables and unresolved limitations. A timing plan alone is not a rendered edit.
+5. Use the available editor or renderer to implement the target plan when requested. Use fresh output paths. Check playback, duration, first and last frames, text, effects and cue offsets against the intended target and selected reference traits. Verify each important adaptation on the actual output; an intentional change is not an error if it fulfills its purpose. Reject a change that creates a new problem. Use the separate-review workflow in [pacing-review.md](references/pacing-review.md) when possible; otherwise label it a same-agent second pass. Correct and render again when needed, checking before/after evidence. If an exact recreation is infeasible, choose and disclose the closest useful alternative; do not claim unverified fidelity. State the deliverables and unresolved limitations. A timing plan alone is not a rendered edit.

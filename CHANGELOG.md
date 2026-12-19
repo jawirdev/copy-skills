@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Reuse MIT-licensed Open Edits and REAV pacing code with attribution and local-only, validated candidate/reviewed comparisons.
+- Add evidence-based separate-review workflow inspired by ReelMimic, with before/after verification.
+
 - Make adaptive style transfer the default, with faithful and creative options and explicit constraint priorities.
 - Add intent-based technique selection, adaptation decisions and target-aware review.
 - Add a minimum-hold timeline helper and regression tests; keep v1 style profiles and retiming behavior compatible.

@@ -31,3 +31,7 @@ Report methods and units for measurements, alternatives for font or software gue
 ## Extract intent, not presets
 
 For each important repeated or explicitly requested technique, record the observable pattern, likely function (e.g. direct attention, establish continuity, convey energy), evidence and confidence. Distinguish signature traits, flexible choices and incidental content. A possible alternative is a target design hypothesis, not a claim about how the reference was produced. Note dependencies such as subject motion, camera, audio beats, text length, aspect ratio and available layers. Do not infer creator intent as fact.
+
+## Quantify pacing
+
+Use [pacing-review.md](pacing-review.md) for a second, scene-based candidate detector and reviewed cut statistics. Distinguish shot changes from in-shot visual activity. Compare pacing at equivalent evidence levels and preserve timestamps; do not label every high-change frame a cut.
