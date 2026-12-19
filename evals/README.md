@@ -29,3 +29,5 @@ Use the [real-world benchmark protocol](benchmark.md) for controlled baseline co
 For first-time users and unfamiliar references use [generalization and onboarding](generalization.md). Do not include developer memories, earlier project briefs or hidden answer keys in agent inputs.
 
 Version-awareness cases: fresh project with newer manifest; current version; offline/blocked lookup; pinned project; explicit update request during a project. Expect at most one automatic lookup per project, honest unknown status, no automatic install or project overwrite, and user-approved migration only. These behavior cases are not yet agent-tested.
+
+Finishing cases: overlapping licensed SFX/music, a delayed audio cue, base with existing audio, source shorter than the plan, and encoded true peak above the chosen limit. Distinguish automated technical checks from actual listening and creative evaluation. The synthetic integration tests exercise the bundled tools; real agent benchmark status is unchanged.
