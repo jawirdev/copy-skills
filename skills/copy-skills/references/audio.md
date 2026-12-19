@@ -26,6 +26,23 @@ python3 scripts/audio.py sync anchors.json sync-report.json
 
 Nearest pairs and signed offsets are review aids, not automatic semantic matching. Check actual intended pairing and frame rounding. A negative offset means audio leads visual. Mark missing anchors and uncertainty. Review the final encoded file, not just the plan.
 
+## Check a specific phase
+
+For each important cue choose the target sound first (e.g. stressed syllable, beat or SFX attack). Mark the visible start, an explicitly defined peak, the last visible settle frame, or another repeatable marker. A keyframe, maximum speed and maximum visible area can occur at different times. Recheck the same definition on the export. Skip the helper if the clock mapping or frame grid is unknown.
+
+~~~sh
+python3 scripts/audio.py cues reviewed-pairs.json report.json --check
+~~~
+
+Adapt [this fictional plan](cues-example.json). Its final pair is deliberately unconfirmed. Use the verified zero-start CFR grid from [render reliability](render-reliability.md), including rational FPS where needed. Frame numbers start at zero. For VFR, compare actual presentation timestamps with reviewed anchors instead.
+
+- Supply a unique ID per pair, phase (start, peak, end or marker), visual_frame, audio_ms and evidence (reviewed or candidate). Several layers may intentionally share an anchor. Enter the intended pairs explicitly, even when a different sound is closer.
+- audio_origin_ms is the position of audio time zero on the video clock. Add it once to audio_ms. Use 0 for anchors already on the video clock. A constant origin cannot correct clock drift, edits or speed changes. Remap discontinuous sources first.
+- offset_ms is the intended audio time minus visual time (default 0). For motion beginning 100 ms before an impact, use +100. error_ms subtracts that intention from the observed offset. Positive error means the visual phase is early. Positive shift_frames moves it later. Nearest frame uses ties to even. residual_ms gives the error remaining there.
+- Choose tolerance_ms for this production. An impossible target or unattainable tolerance yields replan. Candidate evidence never passes. With --check any unresolved pair exits 1 after writing the report. A pass covers only the submitted measurements.
+
+If timing changes, try translating the whole event by the suggested shift first. Reconcile different shifts within one event by revising timing or easing while preserving speech, continuity and reading time. Check neighboring events and remeasure. The report edits no media.
+
 ## Sound design and delivery
 
-Choose an audible function before choosing an effect: anticipation, impact, confirmation, continuity, release, or quiet. Use user-provided or appropriately licensed assets. Avoid layering redundant sounds, masking speech, excessive loudness, or clipping. Use [finishing.md](finishing.md) and scripts/finish.py for explicit local cue mixing, gain, trim and fades. Use a capable editor for ducking and more advanced mixes; place reviewed beat-related cues with the local finishing helper when suitable. The audio.py measurement helper itself does not mix or fetch audio. Record track provenance, gain, fades, timing and intentional offsets in the target plan. Check normal-speed playback and measure actual final loudness/peak where available. If only a silent preview can be produced, label it clearly.
+Choose an audible function before choosing an effect: anticipation, impact, confirmation, continuity, release, or quiet. Use user-provided or appropriately licensed assets. Avoid layering redundant sounds, masking speech, excessive loudness, or clipping. Use [finishing.md](finishing.md) and scripts/finish.py for explicit local cue mixing, gain, trim and fades. Use optional ducking only with separate key and bed cues. For a premixed track, preserve its balance and adapt the picture unless a remix is requested. The audio.py measurement helper itself does not mix or fetch audio. Record track provenance, gain, fades, timing and intentional offsets in the target plan. Check normal-speed playback and measure actual final loudness/peak where available. If only a silent preview can be produced, label it clearly.
