@@ -1,0 +1,38 @@
+# Render reliability for every engine
+
+Derived from the first field test (issue #12), not a fixed style preset. A container can appear to have the correct duration because its audio is complete while the video is missing frames. A successful process, metadata duration, unique frame hashes or a valid MP4 alone is insufficient.
+
+Before production freeze the intended frame grid, dimensions, audio expectation, asset/recipe revision and output path. Choose FPS based on the reference, target platform, real motion, audio and resources, not a mandatory high FPS. Keep originals and previous valid outputs. Use a short full-resolution proof for demanding effects. For custom or parallel rendering, cap concurrency to observed resources; record each worker's exit status independently, not only the last shell command. Never publish partial output.
+
+## Audit the actual media
+
+Use the optional renderer-independent helper on a zero-start CFR MP4 (integer or rational FPS such as "30000/1001", up to 120, 36,000 frames and ten minutes). It checks decoded frame count, integer presentation ticks against the planned grid (one container tick rounding), video stream duration, dimensions, orientation/SAR, audio stream count/start/duration and full decode. For final audio it reuses the existing true-peak meter (-1 dBFS review limit). Default audio start is 0 and duration equals intended video duration, with 25 ms tolerance. Override only for known intentional audio offsets/tails; do not trim a supplied soundtrack just to satisfy a default. Audio timestamps/duration use stream metadata, not proof of creative cue sync or all audio packet timestamps.
+
+~~~json
+{"width":1920,"height":1080,"fps":30,"frames":300,"audio":"present"}
+~~~
+
+~~~sh
+python3 scripts/render_audit.py final staged.mp4 audit-plan.json final-report.json
+~~~
+
+Use a new report path. A nonzero status or exception blocks final promotion. For other formats, longer/VFR jobs or unsupported metadata, use actual source timestamps and equivalent checks in a capable editor; do not claim a pass. Check actual encoded content and normal playback separately. The original finish.py verifier remains available.
+
+## Parallel render and selective recovery
+
+Use contiguous half-open global frame intervals [start,end), each part encoded with local zero-start CFR timestamps and **no audio**. A private manifest records the frozen production revision, complete target plan, each unique part ID/path, actual worker exit code (null for unknown) and revision. Example:
+
+~~~json
+{"revision":"scene-plan-r3","plan":{"width":1920,"height":1080,"fps":30,"frames":300,"audio":"present"},"parts":[
+{"id":"P1","path":"part1.mp4","start":0,"end":150,"exit_code":0,"revision":"scene-plan-r3"},
+{"id":"P2","path":"part2.mp4","start":150,"end":300,"exit_code":null,"revision":"scene-plan-r3"}
+]}
+~~~
+
+~~~sh
+python3 scripts/render_audit.py parts parts.json parts-report.json
+~~~
+
+The helper validates complete ordered ranges, declared process results/revision, actual part grids, stream signatures and local file hashes. It lists failed/unconfirmed intervals for selective re-render, not automatic retries. If the manifest is invalid, fix the plan before rendering. After a failure isolate its actual cause; do not assume OOM from "Killed". Reduce concurrency or adapt the renderer as evidence warrants. Retry only affected ranges if the frozen plan, dependencies, assets and global time/random state are unchanged. Temporal effects may require overlapping context; render with handles and trim to the correct output range, or rerender the dependent group. Record the new exit code and re-audit; use fresh paths and verify hashes before joining. Stream signature agreement is not a proof of codec compatibility, global scene content/order or concatenation safety. Join only verified parts using a suitable editor, then run the full final audit against the original target, not a duration inferred from the joined file. Retain the audio clock and check boundaries at playback speed. Publish only the checked final, with no overwrite.
+
+Technical success cannot establish visual fidelity. Read [motion-quality.md](motion-quality.md) for temporal review.
