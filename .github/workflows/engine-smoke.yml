@@ -1,0 +1,52 @@
+name: External engine smoke
+
+on:
+  pull_request:
+    paths:
+      - 'skills/copy-skills/scripts/external_render.py'
+      - 'evals/engine-smoke/**'
+      - '.github/workflows/engine-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [remotion, hyperframes]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.22.0'
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install explicit test dependencies
+        working-directory: evals/engine-smoke/${{ matrix.engine }}
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          npm init -y
+          if [ "$ENGINE" = remotion ]; then
+            npm install --ignore-scripts --save-exact --no-audit --no-fund remotion@4.0.550 @remotion/cli@4.0.550 react@19.1.0 react-dom@19.1.0
+            ./node_modules/.bin/remotion browser ensure
+          else
+            npm install --ignore-scripts --save-exact --no-audit --no-fund hyperframes@0.10.46 gsap@3.14.2
+            ./node_modules/.bin/hyperframes browser ensure
+          fi
+      - name: Render and inspect actual fixture
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/copy-skills-smoke"
+          python3 skills/copy-skills/scripts/external_render.py "evals/engine-smoke/$ENGINE" "evals/engine-smoke/$ENGINE/plan.json" "$RUNNER_TEMP/copy-skills-smoke/result.mp4" --trusted-project --timeout 300
+          python3 evals/engine-smoke/check_pixels.py "$RUNNER_TEMP/copy-skills-smoke/result.mp4"

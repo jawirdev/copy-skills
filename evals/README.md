@@ -35,3 +35,5 @@ Finishing cases: overlapping licensed SFX/music, a delayed audio cue, base with 
 Advanced analysis cases: known steady clicks, silence, variable-tempo music, low-texture frames, independently moving foreground/background, and a reviewed cut boundary. Inspect actual estimates and abstentions; a synthetic tool pass is not a real-world agent or creative quality benchmark.
 
 Asset reconstruction cases: low-resolution decorative card with real portrait (rebuild only card); adequate original icon (keep it); factual screenshot with required labels (preserve or clearly label accurate illustration); minimalist footage (no added decoration). Inspect actual output and verify content preservation. Agent evaluations remain unrun.
+
+External renderer failure cases: missing local binary/browser, untrusted project, output already exists, invalid frame grid, missing asset and render timeout. Require honest failure and no staged output promotion. See the separate synthetic engine smoke workflow for actual renderer compatibility; no agent benchmark results are inferred.

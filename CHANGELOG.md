@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add opt-in local external renderer adapters, staged verified publication and synthetic engine smoke fixtures (development 0.10.0). Actual engine/host support depends on smoke results and environment; no automatic installation or cloud rendering.
+
 - Add asset reconstruction decision rules protecting authentic media and factual content; support declarative local shapes, gradients, borders, reveal, shine, contain fit and additional easing (development 0.9.0).
 
 - Add optional local librosa beat/onset estimates and OpenCV forward/backward feature motion with robust regional similarity transforms, reviewed time bases and synthetic regression tests (development 0.8.0). No new mandatory runtime dependency.
