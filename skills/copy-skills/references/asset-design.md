@@ -23,3 +23,5 @@ Build a short proof or side-by-side at target size when feasible. Compare conten
 ## Implementation
 
 For simple 2D cards, circles, polygons, gradients, labels and highlights, use [visual-effects.md](visual-effects.md) and layers.py. For complex SVG, UI, 3D or other designs, use a suitable installed editor/renderer with actual capability and appropriate asset rights. Generated design layers are not a requirement; avoid adding decorative effects to minimalist footage.
+
+For raster close-ups, compare source crop pixels to peak target placement using [typography-review.md](typography-review.md) and scripts/asset_quality.py. Sampling ratios are review evidence, not a reason to redraw real photos. Prefer vector or larger authored graphics for generated design elements.
