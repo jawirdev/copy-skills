@@ -51,6 +51,10 @@ Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sed
 
 [Alat pacing](skills/copy-skills/references/pacing-review.md) menyediakan kandidat cut, statistik durasi shot, distribusi tempo, dan perbandingan referensi dengan target. Sebagian kode MIT diadaptasi dari Open Edits dan REAV; lihat [atribusi dan lisensi](skills/copy-skills/THIRD_PARTY_NOTICES.md). Review terpisah digunakan bila tersedia, dengan bukti render sebelum/sesudah. Kandidat cut dan angka perbandingan bukan bukti kualitas editing secara langsung.
 
+## Audio dan teknik editing
+
+[Panduan audio](skills/copy-skills/references/audio.md) mencakup loudness, silence, kandidat perubahan RMS, dan sinkronisasi anchor yang sudah diperiksa. [Perpustakaan teknik](skills/copy-skills/references/techniques.md) berisi tujuh resep layer yang bisa diadaptasi. Deteksi beat musik otomatis dan mixing belum disertakan. [Protokol benchmark](evals/benchmark.md) belum memiliki hasil pengujian AI nyata.
+
 ## Coba alat lokal
 
 Jalankan dari folder utama repo dengan Python 3.9+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tiga perintah dasar ini cukup memakai pustaka standar Python. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.

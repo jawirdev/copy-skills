@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add local EBU R128 loudness, silence, RMS rise candidates and reviewed-anchor sync; credit Open Edits.
+- Add seven original adaptable technique cards and validation tests; introduce a real-world benchmark protocol (not measured results).
+
 - Reuse MIT-licensed Open Edits and REAV pacing code with attribution and local-only, validated candidate/reviewed comparisons.
 - Add evidence-based separate-review workflow inspired by ReelMimic, with before/after verification.
 
