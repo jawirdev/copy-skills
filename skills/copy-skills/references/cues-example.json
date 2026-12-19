@@ -1,0 +1,11 @@
+{
+  "fps": "30000/1001",
+  "frames": 90,
+  "audio_origin_ms": 100,
+  "tolerance_ms": 18,
+  "cues": [
+    {"id": "title-start", "phase": "start", "audio_ms": 600, "visual_frame": 18, "offset_ms": 100, "evidence": "reviewed"},
+    {"id": "title-impact", "phase": "peak", "audio_ms": 600, "visual_frame": 21, "evidence": "reviewed"},
+    {"id": "title-settle", "phase": "end", "audio_ms": 900, "visual_frame": 30, "evidence": "candidate"}
+  ]
+}

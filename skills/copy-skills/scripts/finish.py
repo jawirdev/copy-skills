@@ -52,8 +52,44 @@ def duration_ms(stream):
     return round(value)
 
 
+def validate_ducking(spec, ids):
+    if not isinstance(spec, dict) or set(spec) != {
+            "key_ids", "bed_ids", "threshold_db", "ratio", "attack_ms", "release_ms"}:
+        raise ValueError("Provide explicit sidechain groups and compressor settings.")
+    used = set()
+    for group in ("key_ids", "bed_ids"):
+        names = spec[group]
+        if not isinstance(names, list) or not names or len(names) > len(ids):
+            raise ValueError("Use nonempty lists of cue IDs for ducking.")
+        for name in names:
+            if not isinstance(name, str) or name not in ids or name in used:
+                raise ValueError("Ducking needs unique, known, disjoint key and bed IDs.")
+            used.add(name)
+    for field, low, high in (("threshold_db", -60, 0), ("ratio", 1, 20),
+                             ("attack_ms", .01, 2000), ("release_ms", .01, 9000)):
+        value = spec[field]
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise ValueError(f"Invalid ducking {field}.")
+
+
+def duck(graph, spec, labels, samples):
+    # Only generated labels and validated numbers enter the filter expression.
+    # Both inputs need full-length silence after EOF or the bed can be cut short.
+    for group in ("key", "bed"):
+        inputs = [labels.pop(name) for name in spec[group + "_ids"]]
+        graph.append("".join(inputs) +
+                     f"amix=inputs={len(inputs)}:normalize=0:duration=longest,"
+                     f"apad=whole_len={samples},atrim=end_sample={samples}[{group}]")
+    graph.append("[key]asplit=2[direct][control]")
+    threshold = 10 ** (spec["threshold_db"] / 20)
+    graph.append(f"[bed][control]sidechaincompress=threshold={threshold:.12f}:"
+                 f"ratio={spec['ratio']}:attack={spec['attack_ms']}:"
+                 f"release={spec['release_ms']}:detection=rms:makeup=1[ducked]")
+    return ["[direct]", "[ducked]", *labels.values()]
+
+
 def validate(plan):
-    if not isinstance(plan, dict) or set(plan) - {"version", "duration_ms", "replace_base_audio", "cues"}:
+    if not isinstance(plan, dict) or set(plan) - {"version", "duration_ms", "replace_base_audio", "cues", "ducking"}:
         raise ValueError("Unknown or invalid mix plan fields.")
     if type(plan.get("version")) is not int or plan["version"] != 1:
         raise ValueError("Expected mix plan v1.")
@@ -85,6 +121,8 @@ def validate(plan):
         if type(gain) not in (int, float) or not math.isfinite(gain) or not -60 <= gain <= 12:
             raise ValueError(f"Gain must be between -60 and +12 dB: {name}")
         result.append(dict(c, source_in_ms=offset, fade_in_ms=fi, fade_out_ms=fo, gain_db=gain))
+    if "ducking" in plan:
+        validate_ducking(plan["ducking"], seen)
     return total, result
 
 
@@ -169,7 +207,7 @@ def mix(base, plan, assets, output):
     assets = {k: local(v) for k, v in assets.items()}
     with TemporaryDirectory(dir=output.parent) as directory:
         work = Path(directory)
-        inputs, graph, labels = [], [], []
+        inputs, graph, by_id = [], [], {}
         for i, cue in enumerate(cues, 1):
             raw = work / f"cue-{i}.f32"
             extract(assets[cue["asset"]], cue, raw)
@@ -184,10 +222,12 @@ def mix(base, plan, assets, output):
             filters.append(f"adelay={cue['start_ms']*48}S:all=1")
             label = f"[a{i}]"
             graph.append(f"[{i}:a:0]" + ",".join(filters) + label)
-            labels.append(label)
+            by_id[cue["id"]] = label
         samples = total * 48
+        labels = (duck(graph, plan["ducking"], by_id, samples)
+                  if "ducking" in plan else list(by_id.values()))
         graph.append("".join(labels) +
-                     f"amix=inputs={len(cues)}:normalize=0:duration=longest,"
+                     f"amix=inputs={len(labels)}:normalize=0:duration=longest,"
                      f"apad=whole_len={samples},atrim=end_sample={samples},"
                      "alimiter=limit=0.8:level=0:latency=1,asetpts=N/SR/TB[mix]")
         tmp = work / "finished.mp4"
@@ -197,6 +237,9 @@ def mix(base, plan, assets, output):
             "-map_chapters", "-1", "-movflags", "+faststart", str(tmp)], check=True)
         report = verify(tmp, total, "present", videos[0]["width"], videos[0]["height"])
         _, audio_streams = streams(tmp)
+        start = float(audio_streams[0].get("start_time", "nan"))
+        if not math.isfinite(start) or abs(start) > .001:
+            report["issues"].append("Encoded mix does not start at zero within 1 ms.")
         if abs(duration_ms(audio_streams[0]) - total) > 25:
             report["issues"].append("Encoded audio duration differs from target by more than 25 ms.")
         if video_hash(base) != video_hash(tmp):

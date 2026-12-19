@@ -12,7 +12,19 @@ python3 scripts/finish.py mix base.mp4 mix.json final.mp4 --asset music=music.wa
 
 The helper uses existing FFmpeg resampling, trimming, fades, sample delay, mix and limiter filters (https://ffmpeg.org/ffmpeg-filters.html). It handles up to 32 explicit cues and a zero-start MP4 up to ten minutes; use a full editor for larger or more complex projects. It resamples to stereo 48 kHz, uses a 0.8 sample-peak limiter with compensated lookahead, encodes AAC, copies the video stream, checks the encoded true peak against -1 dBFS and verifies decoded video-frame equality. It rejects out-of-range cues and short decoded sources instead of silently padding those cues. Silence pads the final timeline, not the source cues. Gain is explicit; limiting is a safety measure, not loudness normalization or a substitute for mixing.
 
-Existing base audio is never silently discarded: set replace_base_audio true only if replacement is wanted, and explicitly include an exported, correctly aligned source track if its sound should remain. Do not reset the original A/V relationship when exporting. Confirm audio start and offsets, especially AAC priming or delayed original audio. No automatic ducking, looping, beat discovery, source separation or sound-effect sourcing. No claim of artistic quality from technical checks.
+Existing base audio is never silently discarded: set replace_base_audio true only if replacement is wanted, and explicitly include an exported, correctly aligned source track if its sound should remain. Do not reset the original A/V relationship when exporting. Confirm audio start and offsets, especially AAC priming or delayed original audio. The mixer does not discover beats, separate stems, loop cues or source effects. No claim of artistic quality from technical checks.
+
+## Optional sidechain ducking
+
+When separate dialogue and music cues are available, add a top-level field like this to a v1 plan, using actual cue IDs. Omit the field for unchanged static mixing.
+
+~~~json
+{"ducking":{"key_ids":["voice"],"bed_ids":["music"],"threshold_db":-30,"ratio":4,"attack_ms":12,"release_ms":250}}
+~~~
+
+The two lists must be nonempty and disjoint. The summed keys after gain, fades and delay feed both the mix and FFmpeg [sidechaincompress](https://ffmpeg.org/ffmpeg-filters.html#sidechaincompress). Only the summed bed is attenuated. Unlisted effects bypass the compressor. The final limiter still affects the entire mix. Both control and bed run through the end of the timeline to preserve tails. Confirm this filter is installed before use.
+
+Set threshold_db (−60 to 0 dB amplitude), ratio (1–20), attack_ms (0.01–2000) and release_ms (0.01–9000) by listening. These example values are illustrative. Compare against a static mix, especially first consonants, quiet gaps, music recovery and the loudest overlap. Listen for pumping and verify the encoded peak. Use a full editor for more complex routing.
 
 ## Technical verification
 

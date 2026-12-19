@@ -136,6 +136,71 @@ def sync(beats_ms, visual_ms):
                        "Inputs must share one clock; intervals alone do not establish BPM."}
 
 
+def cue_report(plan):
+    """Check explicit target audio/visual pairs. All offsets are audio minus visual."""
+    from fractions import Fraction
+    from render_audit import rate, MAX_FRAMES, MAX_SECONDS
+
+    def ms(value):
+        if type(value) not in (int, float) or not -600000 <= value <= 600000:
+            raise ValueError("Use finite millisecond values within +/-600000.")
+        return Fraction(str(value))
+
+    def display(value):
+        return round(float(value), 6)
+
+    if not isinstance(plan, dict) or set(plan) != {
+            "fps", "frames", "audio_origin_ms", "tolerance_ms", "cues"}:
+        raise ValueError("Declare FPS, frames, verified audio origin, tolerance and explicit cues.")
+    step = 1000 / rate(plan["fps"])
+    count, cues = plan["frames"], plan["cues"]
+    if (type(count) is not int or not 1 <= count <= MAX_FRAMES or
+            count * step > MAX_SECONDS * 1000):
+        raise ValueError("Use the supported CFR audit grid.")
+    origin, tolerance = ms(plan["audio_origin_ms"]), ms(plan["tolerance_ms"])
+    if tolerance < 0 or not isinstance(cues, list) or not 1 <= len(cues) <= MAX_FRAMES:
+        raise ValueError("Provide a nonnegative tolerance and 1–36000 pairs.")
+    rows, seen = [], set()
+    for cue in cues:
+        if not isinstance(cue, dict) or set(cue) - {
+                "id", "phase", "audio_ms", "visual_frame", "offset_ms", "evidence"}:
+            raise ValueError("Invalid cue fields.")
+        name, frame = cue.get("id"), cue.get("visual_frame")
+        if (not isinstance(name, str) or not name.strip() or name in seen or
+                type(frame) is not int or not 0 <= frame < count or
+                cue.get("phase") not in ("start", "peak", "end", "marker") or
+                cue.get("evidence") not in ("candidate", "reviewed")):
+            raise ValueError("Use unique IDs, valid frame indices, phases and evidence.")
+        seen.add(name)
+        source = ms(cue.get("audio_ms"))
+        audio = origin + source
+        if source < 0 or not 0 <= audio < count * step:
+            raise ValueError(f"Audio anchor outside source or target: {name}")
+        offset = ms(cue.get("offset_ms", 0))
+        target = audio - offset
+        error = target - frame * step
+        # Constrain to real presentation frames only. Never clamp an off-timeline cue.
+        best = min(count - 1, round(target / step)) if 0 <= target < count * step else None
+        residual = target - best * step if best is not None else None
+        if best is None or abs(residual) > tolerance:
+            status = "replan"
+        elif abs(error) > tolerance:
+            status = "outside_tolerance"
+        elif cue["evidence"] == "candidate":
+            status = "review_evidence"
+        else:
+            status = "within_tolerance"
+        rows.append(dict(cue, status=status, target_audio_ms=display(audio),
+                         audio_minus_visual_ms=display(audio - frame * step),
+                         error_ms=display(error), nearest_frame=best,
+                         shift_frames=best - frame if best is not None else None,
+                         residual_ms=display(residual) if residual is not None else None))
+    return {"status": "within_tolerance" if all(r["status"] == "within_tolerance" for r in rows)
+            else "review_required", "fps": plan["fps"], "frames": count,
+            "audio_origin_ms": plan["audio_origin_ms"], "tolerance_ms": plan["tolerance_ms"],
+            "cues": rows, "scope": "Supplied CFR pairs only. No semantic verification or automatic edits."}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -150,14 +215,22 @@ if __name__ == "__main__":
     p = sub.add_parser("sync")
     p.add_argument("anchors", type=Path, help="JSON with audio_ms and visual_ms arrays in one clock")
     p.add_argument("output", type=Path)
+    p = sub.add_parser("cues", help="Check explicit phase pairs on a known CFR timeline")
+    p.add_argument("plan", type=Path)
+    p.add_argument("output", type=Path)
+    p.add_argument("--check", action="store_true", help="Exit 1 if any pair needs review")
     args = parser.parse_args()
     if args.command == "measure":
         result = measure(args.source)
     elif args.command == "onsets":
         result = onsets(args.scan_dir, args.rise_db, args.min_gap_ms)
+    elif args.command == "cues":
+        result = cue_report(json.loads(args.plan.read_text(encoding="utf-8")))
     else:
         data = json.loads(args.anchors.read_text(encoding="utf-8"))
         result = sync(data["audio_ms"], data["visual_ms"])
     with args.output.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, allow_nan=False)
         out.write("\n")
+    if args.command == "cues" and args.check and result["status"] != "within_tolerance":
+        raise SystemExit(1)

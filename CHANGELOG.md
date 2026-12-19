@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development 0.13.0 adds opt-in local rhythm and dynamics estimates, explicit phase and offset checks against target frames, and sidechain ducking of selected cues. Existing profiles, default beat analysis, nearest-anchor review and mixes without ducking remain supported. See [evaluation and limitations](evals/audio-sync.md).
+
 - Address Field Test #01 visual detail: multi-sample font review, directional and explicit multi-stroke path masks, raster enlargement diagnostics and bounded linear-work graphic erosion (development 0.12.0). No new dependencies; no exact font or automatic handwriting reconstruction claims.
 
 - Address Field Test #01 (issue #12): renderer-independent CFR MP4 and part audits, selective retry ranges, per-layer motion diagnostics and numerical easing/FPS comparisons (development 0.11.0). No automatic rendering or universal smoothness thresholds. Real field retest remains outstanding.

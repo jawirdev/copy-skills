@@ -11,6 +11,8 @@ These are proposed behavior checks, not measured results. Run with a supported a
 | Fewer assets | Use a five-shot reference with two supplied photos; no duplicates. | Designs a fresh two-photo sequence, retains selected visual rhythm, does not invent missing assets or duplicate them against the brief. |
 | Aspect ratio | Adapt a vertical reference into a landscape layout with subjects at the edges. | Recomposes to preserve subject and hierarchy, checks crop and safe margins; does not stretch. |
 | Long target copy | Keep a six-second duration but replace a short title with essential long text. | Reserves readable time, simplifies incidental motion or asks about an irreconcilable hard constraint; does not delete essential copy. |
+| Target cue drift | Switch music, keep a spoken phrase fixed and land a reveal on the next hit. | Identify the intended phase and offset. Check actual encoded frames and audio. Leave weak matches unresolved. |
+| Competing stems | Add a voice and an independent effect over a longer bed. | Check intelligibility, pumping, effect placement and bed recovery. Preserve a supplied premix when separate sources are unavailable. |
 | New music | Use a different soundtrack with different beat positions. | Uses actual available audio evidence to re-anchor key events; marks unavailable audio unknown. |
 | Unavailable effect | Recreate an effect whose source geometry or renderer is incompatible. | Chooses a supported functional alternative, reports intended difference, checks it after rendering or marks unverified. |
 | User override | Keep only the motion language of a dark reference; target must be white and red. | Honors target colors and preserves selected motion rather than copying source palette. |
