@@ -35,30 +35,46 @@ def lettering(path, text, tracking):
     return im.crop(im.getbbox())
 
 
-def rank(target, text, paths):
-    ref = np.asarray(target, dtype=float)/255
-    trials = []
+def _distance(ref, fitted):
+    # Compare at equal ink height on a common centered canvas, never stretch X.
+    n = max(fitted.width, ref.shape[1])
+
+    def center(data):
+        gap = n-data.shape[1]
+        return np.pad(data, ((0, 0), (gap//2, gap-gap//2))) if gap else data
+
+    a, b = center(ref), center(np.asarray(fitted, dtype=float)/255)
+    return round(float(np.abs(a-b).sum()/np.maximum(a, b).sum()), 6)
+
+
+def rank_many(targets, text, paths, specimens=False):
+    """Share one glyph raster across threshold trials, score each mask independently."""
+    refs = [np.asarray(t, dtype=float)/255 for t in targets]
+    results = [[] for _ in refs]
     spacing = [-.04, -.02, 0, .02, .04] if text.isascii() and len(text) > 1 else [0]
     for path in paths:
-        options = []
+        best = [None] * len(refs)
         for tracking in spacing:
             sample = lettering(path, text, tracking)
-            width = max(1, round(sample.width*target.height/sample.height))
-            fitted = sample.resize((width, target.height), Image.Resampling.LANCZOS)
-            # Compare at equal ink height on a common centered canvas, never stretch X.
-            n = max(width, target.width)
+            sizes = {}
+            for i, ref in enumerate(refs):
+                height, target_width = ref.shape
+                width = max(1, round(sample.width*height/sample.height))
+                if height not in sizes:
+                    sizes[height] = sample.resize((width, height), Image.Resampling.LANCZOS)
+                fitted = sizes[height]
+                distance = _distance(ref, fitted)
+                if best[i] is None or distance < best[i][0]["distance"]:
+                    row = {"font": str(path), "tracking_em": tracking,
+                           "width_error_px": width-target_width, "distance": distance}
+                    best[i] = row, fitted if specimens else None
+        for rows, winner in zip(results, best):
+            rows.append(winner)
+    return [sorted(rows, key=lambda pair: pair[0]["distance"]) for rows in results]
 
-            def center(data):
-                gap = n-data.shape[1]
-                return np.pad(data, ((0, 0), (gap//2, gap-gap//2)))
 
-            a, b = center(ref), center(np.asarray(fitted, dtype=float)/255)
-            distance = np.abs(a-b).sum()/np.maximum(a, b).sum()
-            options.append(({"font": str(path), "tracking_em": tracking,
-                             "width_error_px": width-target.width,
-                             "distance": round(float(distance), 6)}, fitted))
-        trials.append(min(options, key=lambda pair: pair[0]["distance"]))
-    return sorted(trials, key=lambda pair: pair[0]["distance"])
+def rank(target, text, paths):
+    return rank_many([target], text, paths, specimens=True)[0]
 
 
 def specimen(target, trials):
@@ -80,16 +96,19 @@ if __name__ == "__main__":
     source = frame(args.source, args.frame)
     info, sample = isolate(source, args.box, args.threshold,
                            args.light, args.deskew)
-    trials = rank(sample, args.text, args.fonts)
+    masks = {args.threshold: sample}
     # A ranking that changes with modest contrast shifts needs more evidence.
     winners = {}
-    for threshold in (args.threshold-20, args.threshold, args.threshold+20):
+    for threshold in (args.threshold-20, args.threshold+20):
         try:
             _, ink = isolate(source, args.box, threshold, args.light, args.deskew)
         except ValueError:
             winners[threshold] = None
             continue
-        rows = trials if threshold == args.threshold else rank(ink, args.text, args.fonts)
+        masks[threshold] = ink
+    rankings = rank_many(list(masks.values()), args.text, args.fonts, specimens=bool(args.sheet))
+    trials = rankings[0]
+    for threshold, rows in zip(masks, rankings):
         winners[threshold] = rows[0][0]["font"]
     info["leaders_by_threshold"] = winners
     info["unstable"] = len(set(winners.values())) > 1

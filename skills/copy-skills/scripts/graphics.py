@@ -161,16 +161,25 @@ def primitive(spec):
     return im, aspect
 
 
+def bands(data):
+    """Bound floating-point work arrays without changing global pixel coordinates."""
+    h, w = data.shape[:2]
+    rows = max(1, 65536 // w)
+    for lo in range(0, h, rows):
+        hi = min(h, lo+rows)
+        y, x = np.ogrid[lo:hi, :w]
+        yield y, x, data[lo:hi, :, :3]
+
+
 def local_effects(im, pose, reveal_direction="left", reveal_path=None):
     """Apply reveal and specular-like highlight in local layer coordinates."""
     w, h = im.size
     if "shine" in pose and pose.get("shine_strength", .35):
-        y, x = np.ogrid[:h, :w]
-        # White diagonal band; keep original alpha and leave neighbors untouched.
-        distance = ((x+.5)/w + (y+.5)/h)*.5 - pose["shine"]
-        strength = np.exp(-.5*(distance/pose.get("shine_width", .08))**2)*pose.get("shine_strength", .35)
-        data = np.asarray(im).copy()
-        data[:, :, :3] = np.rint(data[:, :, :3]+(255-data[:, :, :3])*strength[:, :, None]).astype(np.uint8)
+        data = np.array(im)
+        for y, x, band in bands(data):
+            distance = ((x+.5)/w + (y+.5)/h)*.5 - pose["shine"]
+            strength = np.exp(-.5*(distance/pose.get("shine_width", .08))**2)*pose.get("shine_strength", .35)
+            band[:] = np.rint(band+(255-band)*strength[:, :, None]).astype(np.uint8)
         im = Image.fromarray(data)
     if "reveal" in pose:
         amount = pose["reveal"]

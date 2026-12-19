@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "skill": "copy-skills",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "channel": "main",
   "profile_version": 1,
   "repository": "https://github.com/jawirdev/copy-skills"

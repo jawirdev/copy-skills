@@ -1,5 +1,8 @@
 """Composite animated text and image layers on a constant-rate SDR video."""
 import argparse
+from contextlib import contextmanager
+import threading
+import time
 from fractions import Fraction
 import json
 import math
@@ -12,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from match_font import lettering
-from graphics import primitive, local_effects, validate_path
+from graphics import bands, primitive, local_effects, validate_path
 
 
 LIMITS = {"x": (-2, 3), "y": (-2, 3), "angle": (-3600, 3600),
@@ -22,7 +25,7 @@ LIMITS = {"x": (-2, 3), "y": (-2, 3), "angle": (-3600, 3600),
           "reveal": (0, 1), "path_progress": (0, 1), "shine": (-1, 2), "shine_strength": (0, 1), "shine_width": (.01, .5)}
 
 
-def prepare(layer, assets):
+def prepare(layer, assets, images=None):
     common = {"id", "asset", "start_ms", "end_ms", "keys", "ease", "reveal_direction", "reveal_path"}
     if "graphic" in layer:
         if "asset" in layer or "text" in layer:
@@ -74,8 +77,14 @@ def prepare(layer, assets):
         im = Image.new("RGBA", mask.size, layer.get("color", "#ffffff"))
         im.putalpha(mask)
     else:
-        with Image.open(path) as source:
-            im = ImageOps.exif_transpose(source).convert("RGBA")
+        path = path.resolve(strict=True)
+        if images is not None and path in images:
+            im = images[path]
+        else:
+            with Image.open(path) as source:
+                im = ImageOps.exif_transpose(source).convert("RGBA")
+            if images is not None:
+                images[path] = im
         if not 0 <= layer.get("radius", 0) <= .5:
             raise ValueError("Invalid corner radius.")
     aspect = layer.get("aspect", im.width/im.height)
@@ -100,12 +109,10 @@ def pose(keys, ms, ease):
     return keys[-1]
 
 
-def paint(base, layer, prepared, ms):
-    if not layer["start_ms"] <= ms < layer["end_ms"]:
-        return
-    p = pose(layer["keys"], ms-layer["start_ms"], layer.get("ease", "linear"))
+def _sprite(height, layer, prepared, p):
+    """All local effects precede translation. Never mutate the prepared source."""
     im, aspect = prepared
-    h = round(p["height"]*base.height)
+    h = round(p["height"]*height)
     w = round(h*aspect)
     if min(w, h) < 1 or p.get("opacity", 1) == 0:
         return
@@ -124,10 +131,10 @@ def paint(base, layer, prepared, ms):
         im.putalpha(Image.composite(im.getchannel("A"), Image.new("L", im.size), shape))
     if "sweep" in p:
         # A softened diagonal shadow in layer space. Never darken adjacent layers.
-        y, x = np.ogrid[:h, :w]
-        amount = np.clip((p["sweep"]-(x/w+y/h)*.5)*20+.5, 0, 1)
         rgb = np.array(im)
-        rgb[:, :, :3] = rgb[:, :, :3]*(1-p.get("shade", .85)*amount[:, :, None])
+        for y, x, band in bands(rgb):
+            amount = np.clip((p["sweep"]-(x/w+y/h)*.5)*20+.5, 0, 1)
+            band[:] = band*(1-p.get("shade", .85)*amount[:, :, None])
         im = Image.fromarray(rgb)
     im = local_effects(im, p, layer.get("reveal_direction","left"), layer.get("reveal_path"))
     if p.get("angle"):
@@ -152,16 +159,102 @@ def paint(base, layer, prepared, ms):
             im = Image.alpha_composite(under, im)
     if "opacity" in p:
         im.putalpha(im.getchannel("A").point(lambda value: value*p["opacity"]))
+    return im
+
+
+def paint(base, layer, prepared, ms):
+    if layer["start_ms"] <= ms < layer["end_ms"]:
+        p = pose(layer["keys"], ms-layer["start_ms"], layer.get("ease", "linear"))
+        _place(base, _sprite(base.height, layer, prepared, p), p)
+
+
+def _place(base, im, p):
+    if im is None:
+        return
     xy = (round(p.get("x", .5)*base.width-im.width/2),
           round(p.get("y", .5)*base.height-im.height/2))
     base.alpha_composite(im, dest=xy)
 
 
-def video_info(path):
+def composite(layers, prepared, w, h):
+    """One render only. Keep at most one frame of active sprites, capped at 16 MiB."""
+    cache = {}
+    budget = min(w*h, 4194304)
+
+    def draw(buf, ms):
+        nonlocal budget
+        base = None
+        for layer, source in zip(layers, prepared):
+            name = layer["id"]
+            old_key, sprite = cache.get(name, (None, None))
+            if not layer["start_ms"] <= ms < layer["end_ms"]:
+                if sprite is not None:
+                    budget += sprite.width * sprite.height
+                    del cache[name]
+                continue
+            p = pose(layer["keys"], ms-layer["start_ms"], layer.get("ease", "linear"))
+            # Each layer recipe, asset and canvas is fixed for this invocation.
+            key = {k:v for k,v in p.items() if k not in ("x", "y", "ms")}
+            if key != old_key:
+                if sprite is not None:
+                    budget += sprite.width * sprite.height
+                    del cache[name]
+                sprite = _sprite(h, layer, source, p)
+                if sprite is None:
+                    continue
+                pixels = sprite.width * sprite.height
+                if pixels <= budget:
+                    cache[name] = key, sprite
+                    budget -= pixels
+            if base is None:
+                base = Image.frombytes("RGB", (w,h), buf).convert("RGBA")
+            _place(base, sprite, p)
+        return buf if base is None else base.convert("RGB").tobytes()
+
+    return draw
+
+
+@contextmanager
+def _watch_pipes(processes, seconds):
+    """Interrupt blocked decoder reads or encoder writes. One timer per render."""
+    done = threading.Event()
+    deadline = time.monotonic() + seconds
+    expired = False
+
+    def progress():
+        nonlocal deadline
+        deadline = time.monotonic() + seconds
+
+    def stop():
+        for proc in processes:
+            if proc.poll() is None:
+                proc.kill()
+
+    def watch():
+        nonlocal expired
+        while not done.wait(max(0, deadline - time.monotonic())):
+            if time.monotonic() >= deadline:
+                expired = True
+                stop()
+                return
+
+    thread = threading.Thread(target=watch, daemon=True)
+    thread.start()
+    try:
+        yield progress
+    finally:
+        done.set()
+        thread.join()
+        stop()
+        if expired:
+            raise TimeoutError("Layer pipeline stalled. Inspect resources or raise --stall-seconds.")
+
+
+def video_info(path, timeout=180):
     data = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "V:0",
         "-show_entries", "stream=width,height,avg_frame_rate,sample_aspect_ratio:"
-        "frame=best_effort_timestamp_time", "-of", "json", str(path)]))
+        "frame=best_effort_timestamp_time", "-of", "json", str(path)], timeout=timeout))
     stream = data["streams"][0]
     fps = Fraction(stream["avg_frame_rate"])
     if fps <= 0 or stream.get("sample_aspect_ratio", "1:1") not in ("1:1", "N/A"):
@@ -174,7 +267,9 @@ def video_info(path):
     return stream["width"], stream["height"], fps, len(stamps)
 
 
-def render(source, layers, assets, output):
+def render(source, layers, assets, output, stall_seconds=180):
+    if type(stall_seconds) is not int or not 1 <= stall_seconds <= 86400:
+        raise ValueError("Choose a stall timeout between 1 and 86400 seconds.")
     if output.exists():
         raise FileExistsError(output)
     src = source.resolve(strict=True)
@@ -183,8 +278,10 @@ def render(source, layers, assets, output):
     ids = [layer["id"] for layer in layers]
     if len(set(ids)) != len(ids) or any(not isinstance(name, str) or not name for name in ids):
         raise ValueError("Assign a unique nonempty string id to each layer.")
-    w, h, fps, count = video_info(src)
-    prepared = [prepare(layer, assets) for layer in layers]
+    w, h, fps, count = video_info(src, stall_seconds)
+    images = {}
+    prepared = [prepare(layer, assets, images) for layer in layers]
+    draw = composite(layers, prepared, w, h)
     for layer in layers:
         first = math.ceil(layer["start_ms"]*fps/1000)
         if (layer["end_ms"] > round(count*1000/fps)
@@ -193,7 +290,7 @@ def render(source, layers, assets, output):
     ff = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n"]
     local = ["-protocol_whitelist", "file", "-i", str(src)]
     decode = ff + ["-noautorotate"] + local + ["-map", "0:V:0", "-fps_mode", "passthrough",
-              "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1"]
+              "-threads:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1"]
     with TemporaryDirectory(dir=output.parent) as temp:
         tmp = Path(temp)/"render.mp4"
         encode = ff + ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps),
@@ -202,20 +299,16 @@ def render(source, layers, assets, output):
               "-crf", "16", "-movflags", "+faststart", str(tmp)]
         with subprocess.Popen(decode, stdout=subprocess.PIPE) as dec, \
              subprocess.Popen(encode, stdin=subprocess.PIPE) as enc:
-            try:
+            with _watch_pipes((dec, enc), stall_seconds) as progress:
+                buf = bytearray(w*h*3)
                 for i in range(count):
-                    buf = dec.stdout.read(w*h*3)
-                    base = Image.frombytes("RGB", (w, h), buf).convert("RGBA")
-                    for layer, baked in zip(layers, prepared):
-                        paint(base, layer, baked, float(i*1000/fps))
-                    enc.stdin.write(base.convert("RGB").tobytes())
+                    if dec.stdout.readinto(buf) != len(buf):
+                        raise RuntimeError("Truncated frame from decoder.")
+                    enc.stdin.write(draw(buf, float(i*1000/fps)))
+                    progress()
                 enc.stdin.close()
                 if dec.stdout.read(1) or dec.wait() or enc.wait():
                     raise RuntimeError("Decode or encode failed.")
-            finally:
-                for proc in (dec, enc):
-                    if proc.poll() is None:
-                        proc.kill()
         os.link(tmp, output)
 
 
@@ -225,7 +318,9 @@ if __name__ == "__main__":
     parser.add_argument("layers", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--asset", action="append", default=[], metavar="ID=PATH")
+    parser.add_argument("--stall-seconds", type=int, default=180,
+                        help="Time limit for probing or no frame progress, not total render time")
     args = parser.parse_args()
     bindings = dict(pair.split("=", 1) for pair in args.asset)
     render(args.base, json.loads(args.layers.read_text(encoding="utf-8")),
-           {k: Path(v) for k, v in bindings.items()}, args.output)
+           {k: Path(v) for k, v in bindings.items()}, args.output, args.stall_seconds)

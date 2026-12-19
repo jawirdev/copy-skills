@@ -14,6 +14,8 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 Skill tidak membutuhkan riwayat chat pembuatnya. AI memeriksa akses media dan alat, bertanya hanya jika informasi penting tidak bisa disimpulkan, serta memakai preferensi proyek yang sedang dikerjakan. Lihat [panduan mulai](skills/copy-skills/references/start.md) dan [analisis gaya baru](skills/copy-skills/references/generalization.md). Penggunaan lintas AI dan genre belum dibuktikan melalui benchmark agent.
 
+Lihat [hasil pengukuran performa](evals/performance.md) untuk waktu, RAM, penyimpanan sementara dan perbandingan hasil. [Panduan render](skills/copy-skills/references/render-reliability.md) menjelaskan pratinjau, jumlah worker dan pemulihan bagian yang gagal.
+
 ## Instalasi (opsional)
 
 Dengan [Agent Skills CLI](https://github.com/vercel-labs/skills) (memerlukan Node.js dan npm):
