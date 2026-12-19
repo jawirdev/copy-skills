@@ -1,0 +1,16 @@
+{
+  "shots": [
+    {
+      "id": "S01",
+      "role": "opening",
+      "min_ms": 1200,
+      "preferred_ms": 2000
+    },
+    {
+      "id": "S02",
+      "role": "message and closing",
+      "min_ms": 2400,
+      "preferred_ms": 4000
+    }
+  ]
+}

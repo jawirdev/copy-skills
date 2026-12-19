@@ -26,6 +26,10 @@ Copy the complete [copy-skills directory](skills/copy-skills) into your host's s
 
 A host that only sees sampled images cannot verify every frame or hear a soundtrack. The profile carries editing decisions between sessions without training a model. Use assets you have permission to reuse.
 
+## Adapt instead of copying blindly
+
+Adaptive is the default: preserve the reference's visual intent and distinctive editing relationships while adjusting layout, timing, assets and effects for the user's actual brief. Choose faithful matching for close recreation or creative exploration for more freedom. A different aspect ratio, fewer assets, longer copy or a new soundtrack can require a new timeline. See [adaptive workflow](skills/copy-skills/references/adaptation.md). The optional local `fit_holds.py` helper allocates a new base timeline without violating declared minimum shot durations; it does not make creative decisions or mix audio.
+
 ## What it does
 
 | Mode | Result |
