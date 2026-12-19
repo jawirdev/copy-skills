@@ -2,6 +2,10 @@
 
 The user can send all inputs at once. Do not require installation for a host that can read and follow this skill package in-session. A repository URL is an invitation to read the actual files, not proof of installation or a license to run unrelated commands. If installed already, load this skill normally. If the host cannot fetch a repo, use the complete supplied skill folder or extract a supplied ZIP if supported. If essential files are unavailable, say which; never pretend to use the full package.
 
+## Version check
+
+Follow [updates.md](updates.md) once per new project when permitted. Do not turn the check into a setup question or a blocking step. If this is a continuing project, preserve its chosen revision and existing artifacts unless the user requests migration.
+
 ## Infer the task
 
 | Inputs and intent | Route |
