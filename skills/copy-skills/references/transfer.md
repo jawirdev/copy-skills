@@ -1,0 +1,18 @@
+# From observed events to a fresh edit
+
+Use [example.json](example.json) for structure. Its numbers are fictional. Save the source evidence separately from the portable profile. A profile carries style between projects without assuming the model retains memories.
+
+## Profile v1
+
+Use integer milliseconds. Supply version 1, positive duration_ms, a rules object and a nonempty events list. Keep rules specific to the reference. Cover rhythm, composition, type, color, motion, transitions and audio. For each include evidence times, measured ranges or estimates, confidence and relevant exceptions where possible. Use null for an unknown. Avoid private content.
+
+Give each event a unique id, a generic role, start_ms, exclusive end_ms and timing. Use scale to stretch both endpoints with the target duration. Use fixed to map the start proportionally and preserve the original duration, e.g. for a short pop. Set min_ms for minimum readable holds. Use cue_offset_ms for a sound relative to that event's start. Preserve this signed offset in milliseconds. Model additional sounds separately. Use overlapping events for layers.
+
+For example, at double duration a reveal at 1200 ms moves to 2400 ms. A sound 40 ms early lands at 2360 ms. A fixed 240 ms entrance stays 240 ms. When the target music changes, review the new downbeat and manually re-anchor events. Do not stretch speech to satisfy a ratio.
+
+## Apply
+
+- Map source function to target content. A reveal can become a new product detail or a new portrait. Keep the relative order of attention. Recompose for the target frame. Use target copy, imagery, identities, licensed fonts and sound. Carry over source assets only when supplied for reuse or authorized.
+- Translate values into editor controls. Convert normalized positions to target pixels, match visible type height, set key poses and easing approximations and align the sound anchor. Resolve absent target material explicitly. For stills, preserve facial and object geometry.
+- Use the projected plan as a first pass. If a fixed event overflows, a word becomes unreadable or a cue falls outside the cut, redesign the affected section. Reduce repetitions, reserve reading time or move the anchor. Preserve the source profile. Keep one continuous base track and label intentional overlays.
+- When rendering, use the target frame grid for pictures and the actual audio clock for sounds. Record rounding. Inspect the output with the same methods used on the reference. Compare shot length, type visibility, spacing, peak motion and audio offsets with evidence in a small table. Name departures required by the new brief. Never give a fabricated similarity percentage.

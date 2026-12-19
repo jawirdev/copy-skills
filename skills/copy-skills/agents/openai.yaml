@@ -1,0 +1,4 @@
+interface:
+  display_name: "Copy Skills"
+  short_description: "Study video edits and reuse their style on new footage"
+  default_prompt: "Use $copy-skills to analyze this reference and apply its editing style to my new footage."

@@ -1,2 +1,55 @@
-# copy-skills
-An AI skill that studies reference videos and applies their pacing, typography, motion, transitions and sound cues to new footage.
+# Copy Skills
+
+**Tiru gaya editingnya. Pakai ceritamu sendiri.**
+
+Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editingnya ke foto atau klip baru. Simpan hasil analisis sebagai `style.json`, lalu gunakan profil itu untuk proyek berikutnya.
+
+[English guide](README.en.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
+
+## Mulai dari satu video
+
+Salin folder [skills/copy-skills](skills/copy-skills) lengkap ke direktori skill yang digunakan aplikasi AI kamu. Pilih **Copy Skills** jika sudah tersedia. Untuk aplikasi yang bisa membaca berkas tanpa instalasi, berikan folder lengkap dan minta AI mengikuti SKILL.md. Detail yang dapat diperiksa bergantung pada akses AI ke file video, audio, dan alat eksekusi.
+
+**1 · Pelajari referensi**
+
+> Pakai Copy Skills untuk membedah video terlampir. Periksa teks kecil, gerak per frame, ritme potongan, transisi, warna, musik dan efek suara. Tunjukkan bukti waktunya, bagian yang masih perkiraan, dan buat style.json yang bisa kupakai lagi.
+
+**2 · Terapkan ke materi baru**
+
+> Gunakan style.json ini untuk tiga klip saya. Buat video vertikal 12 detik. Pertahankan tempo pembukaan dan hubungan bunyi klik dengan gerak teks. Gunakan bahasa Indonesia, warna merek saya, dan audio baru. Render jika tersedia.
+
+**3 · Periksa hasil**
+
+> Bandingkan hasil render dengan profil tadi. Tunjukkan bagian yang sulit dibaca, potongan yang meleset dan suara yang tidak sinkron. Perbaiki lalu cek ulang.
+
+## Apa yang ikut saat durasi berubah?
+
+Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sedangkan durasi gerak pendek dan jarak suara ke potongan dapat dikunci.
+
+| Peristiwa | Referensi 6 detik | Target 12 detik |
+| --- | ---: | ---: |
+| Bunyi sebelum pergantian gambar | 1,160 dtk | 2,360 dtk |
+| Gambar berganti | 1,200 dtk | 2,400 dtk |
+| Durasi animasi teks | 240 ms | 240 ms |
+| Awal pesan penutup | 4,000 dtk | 8,000 dtk |
+
+## Coba alat lokal
+
+Jalankan dari folder utama repo dengan Python 3.9+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tidak perlu paket tambahan dari pip. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.
+
+~~~sh
+mkdir work
+python3 skills/copy-skills/scripts/scan.py referensi.mp4 work/review
+python3 skills/copy-skills/scripts/retime.py skills/copy-skills/references/example.json 12000 work/plan.json
+python3 skills/copy-skills/scripts/roughcut.py work/plan.json work/preview.mp4 awal.png isi.mp4 akhir.jpg
+~~~
+
+- **scan.py** mencatat metadata, perubahan gambar per frame dan level suara per 10 ms bila ada. Perbandingan otomatis memakai gambar kecil 160 × 90. AI perlu memeriksa sumber asli untuk detail kecil, isi teks dan jenis suara.
+- **retime.py** menyusun jadwal baru. Perintah di atas memakai contoh fiktif. Untuk proyek asli, ganti contoh dengan profil yang dibuat AI setelah memeriksa sumber.
+- **roughcut.py** membuat pratinjau MP4 tanpa suara, satu file per shot dasar ber-ID S. Video yang pendek akan menahan frame terakhir. Gunakan sumber SDR dengan piksel persegi. Pratinjau hanya menunjukkan ritme potongan. Teks, efek, animasi dan mixing akhir memerlukan editor atau alat render yang tersedia bagi AI.
+
+Profil menyimpan keputusan editing yang bisa dibaca ulang. Tidak ada pelatihan model, penentuan font otomatis, atau jaminan menyalin semua detail. Ketiga skrip berjalan lokal. Pengaturan privasi aplikasi AI yang kamu pilih tetap berlaku.
+
+## Kontribusi
+
+Jalankan `python3 -B -m unittest discover -s tests -v` dari folder utama. Sertakan contoh sintetis yang dapat diulang ketika melaporkan bug. Hindari mengunggah materi pribadi, transkrip, atau file klien. Lisensi [MIT](LICENSE) berlaku untuk proyek ini. Gunakan aset yang memang boleh kamu gunakan.
