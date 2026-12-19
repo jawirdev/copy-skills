@@ -5,7 +5,7 @@ license: MIT
 compatibility: Media access is needed for evidence-based review. Optional local helpers require Python 3.9+, FFmpeg and ffprobe; typography and layer tools also require Pillow and NumPy (requirements.txt). Rendering depends on host capabilities.
 metadata:
   author: jawirdev
-  version: "0.10.0"
+  version: "0.10.1"
 ---
 
 # Copy Skills
@@ -19,6 +19,12 @@ At the start of a new Copy Skills project, or when asked to check for an update,
 ## Start with the user, not the setup
 
 Read [start.md](references/start.md) for input and capability routing. Accept one short natural-language request with reference and target files together. If the skill is already loaded, do not ask to install it again. If only a link or partial package is available, verify the actual instructions and relevant resources; do not claim installation. Infer clear input roles and requested deliverable, ask one focused question only for a blocking ambiguity, and continue with supported work. Default to adaptive mode; use sensible project-specific defaults and state material assumptions. Check actual media and tool access before committing to analysis or rendering. Optionally run scripts/doctor.py in the local skill environment; its inventory does not prove host access or render quality.
+
+## Selective reference use
+
+Infer each input's role from the current brief and clear file labels: style evidence, target content, soundtrack, wording, typography or other selected traits. One file may serve several roles; several files may guide one edit or different sections. Transfer only the requested aspects; distinguish learning a style from reusing actual media or text, which requires appropriate permission. Honor explicit exclusions and the latest user changes. For example, when visuals follow one video and music comes from another, analyze the actual target soundtrack and re-anchor visual events without importing the music video's visual style or the visual reference's audio.
+
+Resolve competing references in favor of hard requirements and explicitly assigned sources; adapt timing and composition into one coherent edit, protecting readability, original content and identities. Use creative judgment for unspecified choices. Ask one concise question only if unresolved roles or priorities materially affect the result; otherwise proceed with reasonable assumptions. For complex combinations, keep a short private source-to-trait map and verify the final output against it; no special input format or user-facing mapping is required.
 
 ## Load only the resources you need
 
@@ -45,10 +51,10 @@ For typography, effects, close matching and any review or render, read [fidelity
 
 - **Study** a reference when no target is supplied. Return a time-coded breakdown and a portable style profile. Do not invent a target project.
 - **Apply** a reference or a saved profile when new assets or a brief are supplied. If the user wants the edit, go through rendering and inspection when available. If they want a plan, stop at the plan.
-- **Compare** multiple references separately. Identify conflicts, assign each selected technique a source, then apply the user's priorities. Do not average incompatible styles.
+- **Compare** multiple references separately. Identify conflicts and assign each selected technique a source. When the user requests a combined edit rather than comparison alone, use Apply with the selective reference rules above. Do not average incompatible styles.
 - **Review** a supplied cut against its profile. Report observed deviations, their effect and the fixes. Recheck actual output after changes.
 
-Ask only for missing inputs that prevent the requested work. If reference and target roles are unclear, resolve them before editing. Preserve originals. If no reference or explicitly chosen profile is supplied, a clearly requested original edit is not style transfer: use the current brief and available material, and label it original. Do not invent an unseen reference or force a style.
+Ask only for missing inputs that prevent the requested work. Resolve materially ambiguous reference and target roles before editing; do not ask again when the brief already assigns them. Preserve originals. If no reference or explicitly chosen profile is supplied, a clearly requested original edit is not style transfer: use the current brief and available material, and label it original. Do not invent an unseen reference or force a style.
 
 ## Study
 
