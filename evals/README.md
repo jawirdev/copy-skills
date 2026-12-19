@@ -33,3 +33,5 @@ Version-awareness cases: fresh project with newer manifest; current version; off
 Finishing cases: overlapping licensed SFX/music, a delayed audio cue, base with existing audio, source shorter than the plan, and encoded true peak above the chosen limit. Distinguish automated technical checks from actual listening and creative evaluation. The synthetic integration tests exercise the bundled tools; real agent benchmark status is unchanged.
 
 Advanced analysis cases: known steady clicks, silence, variable-tempo music, low-texture frames, independently moving foreground/background, and a reviewed cut boundary. Inspect actual estimates and abstentions; a synthetic tool pass is not a real-world agent or creative quality benchmark.
+
+Asset reconstruction cases: low-resolution decorative card with real portrait (rebuild only card); adequate original icon (keep it); factual screenshot with required labels (preserve or clearly label accurate illustration); minimalist footage (no added decoration). Inspect actual output and verify content preservation. Agent evaluations remain unrun.

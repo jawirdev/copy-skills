@@ -5,7 +5,7 @@ license: MIT
 compatibility: Media access is needed for evidence-based review. Optional local helpers require Python 3.9+, FFmpeg and ffprobe; typography and layer tools also require Pillow and NumPy (requirements.txt). Rendering depends on host capabilities.
 metadata:
   author: jawirdev
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # Copy Skills
@@ -27,6 +27,7 @@ Read [start.md](references/start.md) for input and capability routing. Accept on
 - Apply: [adaptation.md](references/adaptation.md) and [transfer.md](references/transfer.md), then [fidelity.md](references/fidelity.md) for close matching or rendering.
 - Advanced beat or feature-motion estimates: [advanced-analysis.md](references/advanced-analysis.md) with optional [requirements-advanced.txt](requirements-advanced.txt); verify evidence and use basic tools if unavailable.
 - Audio or sound design: [audio.md](references/audio.md) for measurement and sync; [finishing.md](references/finishing.md) for local mixing and render checks.
+- Asset refinement and reconstruction: [asset-design.md](references/asset-design.md); protect original photos, footage and factual content, rebuild simple design elements only when beneficial. [visual-effects.md](references/visual-effects.md) covers editable graphic layers and effects.
 - Select or build motion effects: [techniques.md](references/techniques.md) for optional starter cards; adapt rather than force presets.
 - Compare or review: load [pacing-review.md](references/pacing-review.md) and the relevant analysis and fidelity guidance.
 - Use [requirements.txt](requirements.txt) only for optional local typography and layer tools. Basic analysis, retiming and rough-cut helpers use the Python standard library plus FFmpeg where needed.
@@ -64,7 +65,7 @@ Ask only for missing inputs that prevent the requested work. If reference and ta
 
 ## Apply and check
 
-1. Read [adaptation.md](references/adaptation.md) and [transfer.md](references/transfer.md). Inventory target assets, audience, purpose, format and constraints. Select a mode and map each important source function to a target solution. Preserve explicitly requested traits and distinctive relationships where feasible. Recompose, substitute or omit incidental techniques if the target needs it. Keep a concise decision log for material changes.
+1. Read [adaptation.md](references/adaptation.md) and [transfer.md](references/transfer.md). Inventory target assets, audience, purpose, format and constraints. Classify important assets using [asset-design.md](references/asset-design.md). Keep good material, refine presentation non-destructively, or recreate simple design components if the brief permits and it improves the edit. Keep original photos and footage intact as content; never silently regenerate them or invent factual details. Select a mode and map each important source function to a target solution. Preserve explicitly requested traits and distinctive relationships where feasible. Recompose, substitute or omit incidental techniques if the target needs it. Keep a concise decision log for material changes.
 2. Generate a target timeline. With a compatible profile, run the following example for a 12-second target, replacing its duration with the user's actual target in milliseconds.
 
    ~~~sh
@@ -79,5 +80,5 @@ Ask only for missing inputs that prevent the requested work. If reference and ta
    ~~~
 
    This optional helper uses FFmpeg with libx264. It fits square-pixel SDR sources with black padding, cuts from each clip's start and holds the last frame if needed. It ignores overlays and sound. Check the preview duration, framing and all shot boundaries. Use a full editor for other source types, custom trims and final production.
-4. Select techniques by function using [techniques.md](references/techniques.md) if useful. When sound is requested, read [audio.md](references/audio.md); map actual target audio anchors and check timing. Use scripts/finish.py for explicit local cue mixing on a prepared MP4, as described in [finishing.md](references/finishing.md), or a capable full editor for advanced mixes. For supported image and text effects, build a target layer recipe and use scripts/layers.py as described in [fidelity.md](references/fidelity.md). Match motion, type, masks and sound using a full editor or custom renderer where necessary. Track missing layers explicitly.
+4. Select techniques by function using [techniques.md](references/techniques.md) if useful. When sound is requested, read [audio.md](references/audio.md); map actual target audio anchors and check timing. Use scripts/finish.py for explicit local cue mixing on a prepared MP4, as described in [finishing.md](references/finishing.md), or a capable full editor for advanced mixes. For supported graphic, image and text effects, build a target layer recipe and use scripts/layers.py as described in [fidelity.md](references/fidelity.md). Match motion, type, masks and sound using a full editor or custom renderer where necessary. Track missing layers explicitly.
 5. Use the available editor or renderer to implement the target plan when requested. Use fresh output paths. For supported MP4 finishing, run the technical verifier in scripts/finish.py when useful; it cannot judge creative fidelity or cue semantics. Check playback, duration, first and last frames, text, effects and cue offsets against the intended target and selected reference traits. Verify each important adaptation on the actual output; an intentional change is not an error if it fulfills its purpose. Reject a change that creates a new problem. Use the separate-review workflow in [pacing-review.md](references/pacing-review.md) when possible; otherwise label it a same-agent second pass. Correct and render again when needed, checking before/after evidence. If an exact recreation is infeasible, choose and disclose the closest useful alternative; do not claim unverified fidelity. State the deliverables and unresolved limitations in plain language. Distinguish rendered output, preview, editable project, plan and analysis; do not call them interchangeable. A timing plan alone is not a rendered edit.

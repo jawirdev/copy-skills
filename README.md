@@ -53,6 +53,10 @@ Adaptive is the default: preserve the reference's visual intent and distinctive 
 
 The bundled renderer handles supported 2D layers; advanced 3D, complex warps and advanced audio mixing need another editor. It is not a video generation model.
 
+## Improve assets without replacing authentic content
+
+[Asset design](skills/copy-skills/references/asset-design.md) permits reconstructing simple graphic elements when it improves the edit, while preserving original photos, footage, brand identity and factual content. [Editable graphics and effects](skills/copy-skills/references/visual-effects.md) supports local shapes, gradients, borders, reveal, shine, extra easing and contain fit. Complex rendering still requires an appropriate external editor.
+
 ## Measured pacing and review
 
 The optional local [pacing helper](skills/copy-skills/references/pacing-review.md) provides scene candidates, shot statistics, normalized pacing bins and descriptive reference/target comparisons. It reuses adapted MIT code from Open Edits and REAV, with [attribution and licenses](skills/copy-skills/THIRD_PARTY_NOTICES.md). The review workflow uses separate reviewers when available and verifies changes on rendered output. Candidates and numerical differences do not by themselves prove editing quality.

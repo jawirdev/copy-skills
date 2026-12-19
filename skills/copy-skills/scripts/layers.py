@@ -12,23 +12,30 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from match_font import lettering
+from graphics import primitive, local_effects
 
 
 LIMITS = {"x": (-2, 3), "y": (-2, 3), "angle": (-3600, 3600),
           "height": (0, 3), "opacity": (0, 1), "blur": (0, 100),
           "glow": (0, 100), "sweep": (-2, 2), "shade": (0, 1),
-          "band_y": (0, 1), "band_h": (0, 1), "shift": (-1, 1)}
+          "band_y": (0, 1), "band_h": (0, 1), "shift": (-1, 1),
+          "reveal": (0, 1), "shine": (-1, 2), "shine_strength": (0, 1), "shine_width": (.01, .5)}
 
 
 def prepare(layer, assets):
     common = {"id", "asset", "start_ms", "end_ms", "keys", "ease"}
-    extras = {"text", "color", "tracking_em"} if "text" in layer else {"aspect", "radius"}
+    if "graphic" in layer:
+        if "asset" in layer or "text" in layer:
+            raise ValueError("Choose a generated graphic or a bound asset, not both.")
+        extras = {"graphic"}
+    else:
+        extras = {"text", "color", "tracking_em"} if "text" in layer else {"aspect", "radius", "fit"}
     if set(layer) - common - extras:
         raise ValueError(f"Unsupported layer properties: {set(layer)-common-extras}")
     start, end = layer["start_ms"], layer["end_ms"]
     if type(start) is not int or type(end) is not int or not 0 <= start < end:
         raise ValueError("Invalid layer interval.")
-    if layer.get("ease", "linear") not in ("linear", "smooth"):
+    if layer.get("ease", "linear") not in ("linear", "smooth", "ease_in", "ease_out", "step"):
         raise ValueError("Unknown easing.")
     keys = layer["keys"]
     if not keys or keys[0]["ms"] != 0 or "height" not in keys[0]:
@@ -44,6 +51,10 @@ def prepare(layer, assets):
             if (prop not in LIMITS or type(val) not in (float, int)
                     or not LIMITS[prop][0] <= val <= LIMITS[prop][1]):
                 raise ValueError(f"Invalid or unsupported key: {prop}")
+    if "graphic" in layer:
+        return primitive(layer["graphic"])
+    if layer.get("fit", "cover") not in ("cover", "contain"):
+        raise ValueError("Use cover or contain fit.")
     path = assets[layer["asset"]]
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -71,6 +82,12 @@ def pose(keys, ms, ease):
             t = (ms-a["ms"])/(b["ms"]-a["ms"])
             if ease == "smooth":
                 t = t*t*(3-2*t)
+            elif ease == "ease_in":
+                t = t*t*t
+            elif ease == "ease_out":
+                t = 1-(1-t)**3
+            elif ease == "step":
+                t = 0
             return {k: a[k]+(b[k]-a[k])*t for k in a}
     return keys[-1]
 
@@ -86,7 +103,12 @@ def paint(base, layer, prepared, ms):
         return
     if max(w, h) > 12000 or w*h > 24000000:
         raise ValueError("Layer exceeds render limits. Check aspect and height.")
-    im = ImageOps.fit(im, (w, h), method=Image.Resampling.LANCZOS)
+    if layer.get("fit") == "contain":
+        fitted = ImageOps.contain(im, (w,h), method=Image.Resampling.LANCZOS)
+        im = Image.new("RGBA", (w,h))
+        im.alpha_composite(fitted, dest=((w-fitted.width)//2, (h-fitted.height)//2))
+    else:
+        im = ImageOps.fit(im, (w, h), method=Image.Resampling.LANCZOS)
     if layer.get("radius"):
         shape = Image.new("L", im.size)
         ImageDraw.Draw(shape).rounded_rectangle((0, 0, w-1, h-1),
@@ -99,6 +121,7 @@ def paint(base, layer, prepared, ms):
         rgb = np.array(im)
         rgb[:, :, :3] = rgb[:, :, :3]*(1-p.get("shade", .85)*amount[:, :, None])
         im = Image.fromarray(rgb)
+    im = local_effects(im, p)
     if p.get("angle"):
         im = im.rotate(-p["angle"], Image.Resampling.BICUBIC, expand=True)
     dx = round(p.get("shift", 0)*im.width)
@@ -193,7 +216,7 @@ if __name__ == "__main__":
     parser.add_argument("base", type=Path)
     parser.add_argument("layers", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--asset", action="append", required=True, metavar="ID=PATH")
+    parser.add_argument("--asset", action="append", default=[], metavar="ID=PATH")
     args = parser.parse_args()
     bindings = dict(pair.split("=", 1) for pair in args.asset)
     render(args.base, json.loads(args.layers.read_text(encoding="utf-8")),

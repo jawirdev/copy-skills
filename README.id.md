@@ -59,6 +59,10 @@ Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sed
 | Durasi animasi teks | 240 ms | 240 ms |
 | Awal pesan penutup | 4,000 dtk | 8,000 dtk |
 
+## Perbaiki bahan tanpa mengubah konten asli
+
+[Panduan aset](skills/copy-skills/references/asset-design.md) membolehkan membangun ulang elemen desain sederhana jika hasilnya lebih baik, sambil menjaga foto, footage, identitas merek dan informasi faktual. [Grafis dan efek](skills/copy-skills/references/visual-effects.md) mencakup shape, gradient, border, reveal, shine, easing tambahan dan fit tanpa crop. Efek kompleks masih memerlukan editor yang sesuai.
+
 ## Pacing terukur dan review
 
 [Alat pacing](skills/copy-skills/references/pacing-review.md) menyediakan kandidat cut, statistik durasi shot, distribusi tempo, dan perbandingan referensi dengan target. Sebagian kode MIT diadaptasi dari Open Edits dan REAV; lihat [atribusi dan lisensi](skills/copy-skills/THIRD_PARTY_NOTICES.md). Review terpisah digunakan bila tersedia, dengan bukti render sebelum/sesudah. Kandidat cut dan angka perbandingan bukan bukti kualitas editing secara langsung.
