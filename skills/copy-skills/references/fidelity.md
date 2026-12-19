@@ -29,6 +29,8 @@ The sheet contains the source ink then up to three candidates in rank order. Dis
 
 - Use local static TTF/OTF faces with coverage verified visually. Simple ASCII tracking trials use increments of 0.02 em from −0.04 to +0.04. Other scripts use default shaping and spacing. For complex scripts, ligatures, variable axes or perspective distortion, verify in a capable typesetter. Fit visible ink height before spacing. With changed copy, preserve hierarchy, word rhythm and safe margins. Rewrap instead of stretching glyphs.
 
+For multi-sample comparison and text motion, read [typography-review.md](typography-review.md). Reject clipped/unstable evidence; compare several clean known strings. Check final layout, readable holds and actual glyph coverage before animating.
+
 ## 3. Build the layers
 
 For every visible effect record its ID, owner layer, stacking order, mask shape, anchor, start, peak, last active frame, recovery, units, interpolation and audio cue. Inspect what **stays fixed**. A displacement affecting a card edge should leave separate controls intact. Distinguish an actual duplicate from motion blur by following both contours. Distinguish a moving light boundary from a whole-frame flash. Rebuild the base pose first, then masks, echo layers, deformation, blur, glow and grade in the observed order. Check each layer alone and combined.

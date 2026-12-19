@@ -23,6 +23,78 @@ def color(value):
     return tuple(bytes.fromhex(value[1:])) + ((255,) if len(value) == 7 else ())
 
 
+def erode_binary(mask, radius):
+    """Square interior erosion with a zero exterior, linear work in pixels."""
+    a = (np.asarray(mask) == 255).astype(np.int32)
+    k = 2*radius+1
+    # Two separable sliding sums, not an expensive k*k rank filter.
+    for axis in (1, 0):
+        pad = [(0,0),(0,0)]
+        pad[axis] = (radius,radius)
+        p = np.pad(a,pad)
+        pad[axis] = (1,0)
+        s = np.cumsum(np.pad(p,pad),axis=axis,dtype=np.int32)
+        a = (np.diff(s,n=1,axis=axis) if k==1 else
+             (s[:,k:]-s[:,:-k] if axis==1 else s[k:,:]-s[:-k,:]))
+        a = (a==k).astype(np.int32)
+    return Image.fromarray((a*255).astype(np.uint8))
+
+
+def validate_path(spec):
+    if not isinstance(spec,dict) or set(spec)!={"strokes","width"}:
+        raise ValueError("Path reveal needs strokes and width.")
+    numeric(spec["width"],.002,1)
+    strokes=spec["strokes"]
+    if not isinstance(strokes,list) or not 1<=len(strokes)<=32:
+        raise ValueError("Use 1–32 ordered strokes.")
+    total=0
+    for points in strokes:
+        if not isinstance(points,list) or not 2<=len(points)<=128:
+            raise ValueError("Use 2–128 normalized points per stroke.")
+        total+=len(points)
+        for p in points:
+            if not isinstance(p,list) or len(p)!=2:
+                raise ValueError("Path points must be normalized [x,y].")
+            for v in p:
+                numeric(v,0,1)
+        if all(p==points[0] for p in points):
+            raise ValueError("Each stroke must have nonzero length.")
+    if total>512:
+        raise ValueError("Use at most 512 points per path.")
+    return spec
+
+
+def path_mask(size,spec,progress):
+    """Cumulative brush reveal, arc length measured in actual layer pixels."""
+    validate_path(spec)
+    numeric(progress,0,1)
+    w,h=size
+    mask=Image.new("L",size)
+    if progress==0:
+        return mask
+    strokes=[[(p[0]*(w-1),p[1]*(h-1)) for p in stroke] for stroke in spec["strokes"]]
+    lengths=[[math.dist(a,b) for a,b in zip(stroke,stroke[1:])] for stroke in strokes]
+    remaining=sum(sum(row) for row in lengths)*progress
+    width=max(1,round(spec["width"]*min(w,h)))
+    radius=(width-1)/2
+    d=ImageDraw.Draw(mask)
+    for stroke,segs in zip(strokes,lengths):
+        if remaining<=0:
+            break
+        for a,b,length in zip(stroke,stroke[1:],segs):
+            if remaining<=0:
+                break
+            if not length:
+                continue
+            f=min(1,remaining/length)
+            end=(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)
+            d.line([a,end],fill=255,width=width)
+            for x,y in (a,end):
+                d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=255)
+            remaining-=length*f
+    return mask
+
+
 def primitive(spec):
     if not isinstance(spec, dict) or set(spec) - {
             "kind", "aspect", "fill", "gradient", "radius", "stroke", "stroke_width", "points"}:
@@ -81,28 +153,15 @@ def primitive(spec):
         if "stroke" not in spec or "stroke_width" not in spec:
             raise ValueError("Stroke needs both color and width.")
         width = max(1, round(numeric(spec["stroke_width"], .001, .1)*min(w,h)))
-        # An interior border from morphological erosion; transparent outside shape.
-        from PIL import ImageFilter
-        inner = mask.filter(ImageFilter.MinFilter(2*width+1))
-        edge = ImageChops.subtract(mask, inner)
-        # MinFilter treats the image boundary as extended; explicitly handle a full rect.
-        if kind == "rect" and not radius:
-            edge = Image.new("L", (w,h), 255)
-            ImageDraw.Draw(edge).rectangle((width,width,w-1-width,h-1-width), fill=0)
-        else:
-            # Include visible portions of the contour touching image edges.
-            d = ImageDraw.Draw(edge)
-            for rect in ((0,0,w-1,width-1),(0,h-width,w-1,h-1),
-                         (0,0,width-1,h-1),(w-width,0,w-1,h-1)):
-                d.rectangle(rect, fill=255)
-            edge = ImageChops.multiply(edge, mask)
+        # Explicit zero exterior avoids missing edges; separable sums bound work.
+        edge = ImageChops.subtract(mask, erode_binary(mask, width))
         stroke = Image.new("RGBA", (w,h), color(spec["stroke"]))
         stroke.putalpha(ImageChops.multiply(stroke.getchannel("A"), edge))
         im = Image.alpha_composite(im, stroke)
     return im, aspect
 
 
-def local_effects(im, pose):
+def local_effects(im, pose, reveal_direction="left", reveal_path=None):
     """Apply reveal and specular-like highlight in local layer coordinates."""
     w, h = im.size
     if "shine" in pose and pose.get("shine_strength", .35):
@@ -117,8 +176,15 @@ def local_effects(im, pose):
         amount = pose["reveal"]
         mask = Image.new("L", (w,h))
         if amount > 0:
-            end = min(w, round(w*amount))
+            horizontal=reveal_direction in ("left","right")
+            extent=w if horizontal else h
+            end=min(extent,round(extent*amount))
             if end:
-                ImageDraw.Draw(mask).rectangle((0,0,end-1,h-1), fill=255)
+                boxes={"left":(0,0,end-1,h-1),"right":(w-end,0,w-1,h-1),
+                       "top":(0,0,w-1,end-1),"bottom":(0,h-end,w-1,h-1)}
+                ImageDraw.Draw(mask).rectangle(boxes[reveal_direction],fill=255)
         im.putalpha(ImageChops.multiply(im.getchannel("A"), mask))
+    if reveal_path is not None:
+        mask=path_mask(im.size,reveal_path,pose["path_progress"])
+        im.putalpha(ImageChops.multiply(im.getchannel("A"),mask))
     return im

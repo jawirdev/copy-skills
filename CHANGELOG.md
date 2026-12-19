@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Address Field Test #01 visual detail: multi-sample font review, directional and explicit multi-stroke path masks, raster enlargement diagnostics and bounded linear-work graphic erosion (development 0.12.0). No new dependencies; no exact font or automatic handwriting reconstruction claims.
+
 - Address Field Test #01 (issue #12): renderer-independent CFR MP4 and part audits, selective retry ranges, per-layer motion diagnostics and numerical easing/FPS comparisons (development 0.11.0). No automatic rendering or universal smoothness thresholds. Real field retest remains outstanding.
 
 - Clarify selective multi-reference use, source roles, conflict resolution and delegated creative choices (development 0.10.1). No new tools or dependencies.

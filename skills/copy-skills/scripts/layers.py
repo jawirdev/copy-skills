@@ -12,18 +12,18 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from match_font import lettering
-from graphics import primitive, local_effects
+from graphics import primitive, local_effects, validate_path
 
 
 LIMITS = {"x": (-2, 3), "y": (-2, 3), "angle": (-3600, 3600),
           "height": (0, 3), "opacity": (0, 1), "blur": (0, 100),
           "glow": (0, 100), "sweep": (-2, 2), "shade": (0, 1),
           "band_y": (0, 1), "band_h": (0, 1), "shift": (-1, 1),
-          "reveal": (0, 1), "shine": (-1, 2), "shine_strength": (0, 1), "shine_width": (.01, .5)}
+          "reveal": (0, 1), "path_progress": (0, 1), "shine": (-1, 2), "shine_strength": (0, 1), "shine_width": (.01, .5)}
 
 
 def prepare(layer, assets):
-    common = {"id", "asset", "start_ms", "end_ms", "keys", "ease"}
+    common = {"id", "asset", "start_ms", "end_ms", "keys", "ease", "reveal_direction", "reveal_path"}
     if "graphic" in layer:
         if "asset" in layer or "text" in layer:
             raise ValueError("Choose a generated graphic or a bound asset, not both.")
@@ -51,6 +51,14 @@ def prepare(layer, assets):
             if (prop not in LIMITS or type(val) not in (float, int)
                     or not LIMITS[prop][0] <= val <= LIMITS[prop][1]):
                 raise ValueError(f"Invalid or unsupported key: {prop}")
+    if layer.get("reveal_direction","left") not in ("left","right","top","bottom"):
+        raise ValueError("Invalid reveal direction.")
+    if "reveal_direction" in layer and "reveal" not in keys[0]:
+        raise ValueError("Reveal direction requires a reveal key.")
+    if ("reveal_path" in layer) != ("path_progress" in keys[0]):
+        raise ValueError("Path reveal requires both reveal_path and path_progress.")
+    if "reveal_path" in layer:
+        validate_path(layer["reveal_path"])
     if "graphic" in layer:
         return primitive(layer["graphic"])
     if layer.get("fit", "cover") not in ("cover", "contain"):
@@ -121,7 +129,7 @@ def paint(base, layer, prepared, ms):
         rgb = np.array(im)
         rgb[:, :, :3] = rgb[:, :, :3]*(1-p.get("shade", .85)*amount[:, :, None])
         im = Image.fromarray(rgb)
-    im = local_effects(im, p)
+    im = local_effects(im, p, layer.get("reveal_direction","left"), layer.get("reveal_path"))
     if p.get("angle"):
         im = im.rotate(-p["angle"], Image.Resampling.BICUBIC, expand=True)
     dx = round(p.get("shift", 0)*im.width)

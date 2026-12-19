@@ -5,7 +5,7 @@ license: MIT
 compatibility: Media access is needed for evidence-based review. Optional local helpers require Python 3.9+, FFmpeg and ffprobe; typography and layer tools also require Pillow and NumPy (requirements.txt). Rendering depends on host capabilities.
 metadata:
   author: jawirdev
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # Copy Skills
@@ -33,6 +33,7 @@ Resolve competing references in favor of hard requirements and explicitly assign
 - Apply: [adaptation.md](references/adaptation.md) and [transfer.md](references/transfer.md), then [fidelity.md](references/fidelity.md) for close matching or rendering.
 - Advanced beat or feature-motion estimates: [advanced-analysis.md](references/advanced-analysis.md) with optional [requirements-advanced.txt](requirements-advanced.txt); verify evidence and use basic tools if unavailable.
 - Audio or sound design: [audio.md](references/audio.md) for measurement and sync; [finishing.md](references/finishing.md) for local mixing and render checks.
+- Typography and visual fidelity: [typography-review.md](references/typography-review.md) for multi-sample local font review, text motion, authored path reveals and raster sampling checks; use only where relevant.
 - Asset refinement and reconstruction: [asset-design.md](references/asset-design.md); protect original photos, footage and factual content, rebuild simple design elements only when beneficial. [visual-effects.md](references/visual-effects.md) covers editable graphic layers and effects.
 - Render reliability and temporal continuity for every engine, including custom code: [render-reliability.md](references/render-reliability.md) and [motion-quality.md](references/motion-quality.md). Check actual frame grid, failed parts and important continuous layer trajectories; do not equate FPS with smoothness.
 - External rendering: [external-renderers.md](references/external-renderers.md); optional scripts/external_render.py on a trusted, prepared local project with explicit approval and technical verification.
@@ -46,7 +47,7 @@ Use **adaptive** transfer unless the user explicitly requests faithful matching 
 
 ## Fidelity to the chosen target
 
-For typography, effects, close matching and any review or render, read [fidelity.md](references/fidelity.md). Use actual reference frames, compare local font specimens and measure each moving element separately. Use scripts/measure.py and scripts/match_font.py when possible. Keep a discrepancy log. A plausible font name or an effect label is insufficient. Check which layers remain untouched and compare the encoded result at corresponding moments. When a previous attempt exists, use it as a baseline and verify corrections. Never imply that past chats trained the model.
+For typography, effects, close matching and any review or render, read [fidelity.md](references/fidelity.md). Use actual reference frames, compare local font specimens and measure each moving element separately. Use scripts/measure.py and scripts/match_font.py when possible; for uncertain local font candidates use scripts/font_review.py on different clean strings of the same role. Do not claim exact identification from a mask score. Keep a discrepancy log. A plausible font name or an effect label is insufficient. Check which layers remain untouched and compare the encoded result at corresponding moments. When a previous attempt exists, use it as a baseline and verify corrections. Never imply that past chats trained the model.
 
 ## Choose the requested result
 
