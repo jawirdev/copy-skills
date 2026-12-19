@@ -219,9 +219,9 @@ if __name__=="__main__":
     chunks.add_argument("report",type=Path)
     a=parser.parse_args()
     if a.mode=="final":
-        result=audit(a.video,json.loads(a.plan.read_text(encoding="utf-8")))
+        result=audit(a.video,json.loads(a.plan.read_text(encoding="utf-8-sig")))
     else:
-        result=parts(json.loads(a.manifest.read_text(encoding="utf-8")),a.manifest.resolve().parent)
+        result=parts(json.loads(a.manifest.read_text(encoding="utf-8-sig")),a.manifest.resolve().parent)
     with a.report.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2,allow_nan=False)
         f.write("\n")

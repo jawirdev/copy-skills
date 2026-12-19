@@ -12,6 +12,8 @@ Copy Skills is a portable AI skill for studying a reference video and adapting i
 
 The skill works from current inputs, not developer conversation history. It routes by actual tool/media access and asks only for blocking information. See [start guide](skills/copy-skills/references/start.md) and [unfamiliar-style analysis](skills/copy-skills/references/generalization.md). Cross-host usability and genre coverage are not yet validated by agent benchmarks.
 
+See the [compatibility matrix and clean-room tests](evals/compatibility.md) for host folders, platform limits and fallback paths. A short brief is enough, for example “Use A for motion, B for music and my photos for the visuals.” For a fresh edit try “Create a three-second title from simple shapes.”
+
 See the [performance evaluation](evals/performance.md) for measured timing, peak memory, temporary storage and output comparisons. Follow the [render guide](skills/copy-skills/references/render-reliability.md) for preview, parallelism and selective recovery.
 
 ## Install (optional)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development 0.15.0 improves offline routing, reports missing prerequisites by task and accepts UTF-8 BOM in local plans. Silent previews preserve single-frame cuts and accept fractional FPS. Ducking aligns sidechain blocks and exposes premature compressor EOF to verification. Add isolated Windows/macOS planning checks and [compatibility evidence](evals/compatibility.md). No new runtime dependency or profile migration.
+
 - Development 0.14.0 reduces repeated layer work, bounds effect buffers, batches typography review and shares identical PCM slices within a mix. Combine full decoding with metering and optional video hashing. Add a layer pipe watchdog, shorter instructions and [reproducible measurements](evals/performance.md). No new runtime dependencies or persistent media cache.
 
 - Development 0.13.0 adds opt-in local rhythm and dynamics estimates, explicit phase and offset checks against target frames, and sidechain ducking of selected cues. Existing profiles, default beat analysis, nearest-anchor review and mixes without ducking remain supported. See [evaluation and limitations](evals/audio-sync.md).

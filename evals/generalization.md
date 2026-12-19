@@ -1,6 +1,6 @@
-# Generalization and onboarding evaluation (unrun)
+# Generalization and onboarding evaluation (full protocol unrun)
 
-These are public design cases, not proof of performance or blind test data. Pair them with the original benchmark. Use fresh sessions without developer history or previous artifacts unless the test explicitly supplies a profile. The user prompt should be short and nontechnical. Compare with/without skill using the same model, media, tools and budget.
+For the limited 0.15.0 pilot see [compatibility evidence](compatibility.md). These are public design cases, not proof of performance or blind test data. Pair them with the original benchmark. Use fresh sessions without developer history or previous artifacts unless the test explicitly supplies a profile. The user prompt should be short and nontechnical. Compare with/without skill using the same model, media, tools and budget.
 
 | ID | Setup | Required behavior |
 | --- | --- | --- |

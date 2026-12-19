@@ -128,7 +128,7 @@ if __name__=="__main__":
     p.add_argument("input",type=Path)
     p.add_argument("output",type=Path)
     a=p.parse_args()
-    spec=json.loads(a.input.read_text(encoding="utf-8"))
+    spec=json.loads(a.input.read_text(encoding="utf-8-sig"))
     result=analyze(spec) if a.mode=="trajectory" else simulate(spec)
     with a.output.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2,allow_nan=False)

@@ -28,13 +28,21 @@ class SkillContractTests(unittest.TestCase):
         self.assertTrue(body.strip())
 
     def test_local_links_and_scripts(self):
-        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        links = re.findall(r"\]\(([^)]+)\)", text)
-        scripts = re.findall(r"scripts/[a-z_]+\.py", text)
-        for target in set(links + scripts):
-            with self.subTest(target=target):
-                self.assertTrue((SKILL / target).is_file())
-                self.assertTrue((SKILL / target).resolve().is_relative_to(SKILL))
+        files = {p.relative_to(SKILL).as_posix() for p in SKILL.rglob("*") if p.is_file()}
+        for doc in SKILL.rglob("*.md"):
+            text = doc.read_text(encoding="utf-8")
+            for link in re.findall(r"\]\(([^)]+)\)", text):
+                if link.startswith(("https://", "#")):
+                    continue
+                with self.subTest(doc=doc.name, link=link):
+                    path = (doc.parent / link.split("#")[0]).resolve()
+                    self.assertIn(path.relative_to(SKILL).as_posix(), files)
+            for script in re.findall(r"(?<!/)scripts/[a-z_]+\.py", text):
+                self.assertIn(script, files)
+
+    def test_agent_prompt(self):
+        config = yaml.safe_load((SKILL / "agents/openai.yaml").read_text(encoding="utf-8"))
+        self.assertIn("$" + SKILL.name, config["interface"]["default_prompt"])
 
     def test_bundled_license_and_json(self):
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (SKILL / "LICENSE").read_bytes())

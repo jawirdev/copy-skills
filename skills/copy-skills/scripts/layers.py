@@ -322,5 +322,5 @@ if __name__ == "__main__":
                         help="Time limit for probing or no frame progress, not total render time")
     args = parser.parse_args()
     bindings = dict(pair.split("=", 1) for pair in args.asset)
-    render(args.base, json.loads(args.layers.read_text(encoding="utf-8")),
+    render(args.base, json.loads(args.layers.read_text(encoding="utf-8-sig")),
            {k: Path(v) for k, v in bindings.items()}, args.output, args.stall_seconds)

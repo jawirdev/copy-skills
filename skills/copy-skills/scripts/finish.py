@@ -32,7 +32,7 @@ def input_args(path):
 def probe(path):
     return json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", *input_args(local(path)), "-show_streams",
-        "-of", "json"], text=True))["streams"]
+        "-of", "json"]))["streams"]
 
 
 def streams(path):
@@ -74,18 +74,19 @@ def validate_ducking(spec, ids):
 
 def duck(graph, spec, labels, samples):
     # Only generated labels and validated numbers enter the filter expression.
-    # Both inputs need full-length silence after EOF or the bed can be cut short.
+    # Feed equal blocks on both inputs, preserving the final partial block.
     for group in ("key", "bed"):
         inputs = [labels.pop(name) for name in spec[group + "_ids"]]
         graph.append("".join(inputs) +
                      f"amix=inputs={len(inputs)}:normalize=0:duration=longest,"
-                     f"apad=whole_len={samples},atrim=end_sample={samples}[{group}]")
+                     f"apad=whole_len={samples},atrim=end_sample={samples},"
+                     f"asetnsamples=n=1024:p=0[{group}]")
     graph.append("[key]asplit=2[direct][control]")
     threshold = 10 ** (spec["threshold_db"] / 20)
     graph.append(f"[bed][control]sidechaincompress=threshold={threshold:.12f}:"
                  f"ratio={spec['ratio']}:attack={spec['attack_ms']}:"
                  f"release={spec['release_ms']}:detection=rms:makeup=1[ducked]")
-    return ["[direct]", "[ducked]", *labels.values()]
+    return ["[ducked]", "[direct]", *labels.values()]
 
 
 def validate(plan):
@@ -263,11 +264,15 @@ def mix(base, plan, assets, output):
         if any(_revision(source) != version for source, version in versions.items()):
             raise ValueError("Source changed during extraction. Restart with stable inputs.")
         samples = total * 48
-        labels = (duck(graph, plan["ducking"], by_id, samples)
-                  if "ducking" in plan else list(by_id.values()))
+        if "ducking" in plan:
+            # The bed should span the timeline. Preserve premature EOF for verify().
+            labels = duck(graph, plan["ducking"], by_id, samples)
+            duration = "duration=first"
+        else:
+            labels = list(by_id.values())
+            duration = f"duration=longest,apad=whole_len={samples}"
         graph.append("".join(labels) +
-                     f"amix=inputs={len(labels)}:normalize=0:duration=longest,"
-                     f"apad=whole_len={samples},atrim=end_sample={samples},"
+                     f"amix=inputs={len(labels)}:normalize=0:{duration},atrim=end_sample={samples},"
                      "alimiter=limit=0.8:level=0:latency=1,asetpts=N/SR/TB[mix]")
         tmp = work / "finished.mp4"
         subprocess.run(FF + input_args(base) + inputs + [
@@ -310,7 +315,7 @@ if __name__ == "__main__":
     q.add_argument("--max-peak", type=float, default=-1.0)
     args = p.parse_args()
     if args.command == "mix":
-        result = mix(args.base, json.loads(args.plan.read_text(encoding="utf-8")),
+        result = mix(args.base, json.loads(args.plan.read_text(encoding="utf-8-sig")),
                      bind(args.asset), args.output)
     else:
         result = verify(args.video, args.duration_ms, args.audio, args.width, args.height, args.max_peak)
