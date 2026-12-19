@@ -1,6 +1,6 @@
 # Local finishing and renderer selection
 
-Select the smallest existing renderer that supports the observed mechanism and target constraints. Do not force an advanced effect into the bundled 2D tool. For simple footage sequencing use roughcut.py, for supported graphic/image/text layers use layers.py (see [visual-effects.md](visual-effects.md)), and for final sound on a prepared MP4 use finish.py. For precise custom cuts, complex masking/tracking, optical flow, 3D or advanced compositing, use a capable installed editor or engine (e.g. Remotion or HyperFrames when available). Inspect its actual capabilities and license; neither external engine is bundled. Do not implicitly install tools or send media externally.
+Select the smallest existing renderer that supports the observed mechanism and target constraints. Do not force an advanced effect into the bundled 2D tool. For simple footage sequencing use roughcut.py, for supported graphic/image/text layers use layers.py (see [visual-effects.md](visual-effects.md)), and for final sound on a prepared MP4 use finish.py. For precise custom cuts, complex masking/tracking, optical flow, 3D or advanced compositing, use a capable installed editor or engine (e.g. Remotion or HyperFrames when available). See [external-renderers.md](external-renderers.md) for the optional local CLI bridge. Inspect actual capabilities and license; neither external engine is bundled. Do not implicitly install tools or send media externally.
 
 ## Explicit local audio mix
 

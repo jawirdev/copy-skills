@@ -1,0 +1,8 @@
+{
+  "engine": "hyperframes",
+  "width": 160,
+  "height": 90,
+  "fps": 12,
+  "frames": 12,
+  "audio": "any"
+}

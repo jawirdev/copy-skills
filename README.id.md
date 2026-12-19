@@ -63,6 +63,10 @@ Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sed
 
 [Panduan aset](skills/copy-skills/references/asset-design.md) membolehkan membangun ulang elemen desain sederhana jika hasilnya lebih baik, sambil menjaga foto, footage, identitas merek dan informasi faktual. [Grafis dan efek](skills/copy-skills/references/visual-effects.md) mencakup shape, gradient, border, reveal, shine, easing tambahan dan fit tanpa crop. Efek kompleks masih memerlukan editor yang sesuai.
 
+## Renderer eksternal (opsional)
+
+[Bridge renderer](skills/copy-skills/references/external-renderers.md) menjalankan CLI Remotion atau HyperFrames yang tersedia pada proyek lokal tepercaya di POSIX, lalu memeriksa frame, timing, ukuran dan audio sebelum menerbitkan MP4. Tidak menginstal engine otomatis, tidak mengubah profil menjadi proyek otomatis, dan bukan sandbox. Periksa hasil smoke test dan lisensi masing-masing engine.
+
 ## Pacing terukur dan review
 
 [Alat pacing](skills/copy-skills/references/pacing-review.md) menyediakan kandidat cut, statistik durasi shot, distribusi tempo, dan perbandingan referensi dengan target. Sebagian kode MIT diadaptasi dari Open Edits dan REAV; lihat [atribusi dan lisensi](skills/copy-skills/THIRD_PARTY_NOTICES.md). Review terpisah digunakan bila tersedia, dengan bukti render sebelum/sesudah. Kandidat cut dan angka perbandingan bukan bukti kualitas editing secara langsung.

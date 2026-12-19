@@ -1,0 +1,10 @@
+{
+  "engine": "remotion",
+  "entry": "index.tsx",
+  "composition": "Main",
+  "width": 160,
+  "height": 90,
+  "fps": 12,
+  "frames": 12,
+  "audio": "absent"
+}

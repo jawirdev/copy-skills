@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#111827}
+#stage{position:relative;width:160px;height:90px;background:#111827;overflow:hidden}
+#card{position:absolute;left:10px;top:30px;width:36px;height:30px;border-radius:6px;background:#ff4020}
+</style></head><body>
+<div id="stage" data-composition-id="main" data-start="0" data-duration="1" data-width="160" data-height="90" data-fps="12">
+<div id="card" class="clip" data-start="0" data-duration="1" data-track-index="0"></div></div>
+<script src="./node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+window.__timelines=window.__timelines||{};
+const tl=gsap.timeline({paused:true});
+tl.to('#card',{x:88,duration:11/12,ease:'none'},0);
+window.__timelines.main=tl;
+</script></body></html>

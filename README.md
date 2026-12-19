@@ -57,6 +57,10 @@ The bundled renderer handles supported 2D layers; advanced 3D, complex warps and
 
 [Asset design](skills/copy-skills/references/asset-design.md) permits reconstructing simple graphic elements when it improves the edit, while preserving original photos, footage, brand identity and factual content. [Editable graphics and effects](skills/copy-skills/references/visual-effects.md) supports local shapes, gradients, borders, reveal, shine, extra easing and contain fit. Complex rendering still requires an appropriate external editor.
 
+## External renderers (optional)
+
+The [external renderer bridge](skills/copy-skills/references/external-renderers.md) invokes an already-installed Remotion or HyperFrames CLI for a trusted authored project on POSIX hosts, stages and validates the encoded frame grid, dimensions and audio before publishing. It does not install engines, convert arbitrary profiles to projects or sandbox project code. Check actual engine smoke results and separate licensing. The built-in pipeline remains usable offline.
+
 ## Measured pacing and review
 
 The optional local [pacing helper](skills/copy-skills/references/pacing-review.md) provides scene candidates, shot statistics, normalized pacing bins and descriptive reference/target comparisons. It reuses adapted MIT code from Open Edits and REAV, with [attribution and licenses](skills/copy-skills/THIRD_PARTY_NOTICES.md). The review workflow uses separate reviewers when available and verifies changes on rendered output. Candidates and numerical differences do not by themselves prove editing quality.
