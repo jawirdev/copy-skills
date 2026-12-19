@@ -1,72 +1,77 @@
 # Copy Skills
 
-**Tiru gaya editingnya. Pakai ceritamu sendiri.**
+**Learn the edit. Tell your own story.** · [Bahasa Indonesia](README.id.md)
 
-Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editingnya ke foto atau klip baru. Simpan hasil analisis sebagai `style.json`, lalu gunakan profil itu untuk proyek berikutnya.
+Copy Skills is a portable AI skill for studying a reference video and adapting its editing style to new material. It combines a [review protocol](skills/copy-skills/references/analysis.md), a [reusable profile](skills/copy-skills/references/example.json) and a [transfer guide](skills/copy-skills/references/transfer.md).
 
-[English guide](README.en.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
+## Install
 
-## Mulai dari satu video
+With the [Agent Skills CLI](https://github.com/vercel-labs/skills) (Node.js and npm required):
 
-Salin folder [skills/copy-skills](skills/copy-skills) lengkap ke direktori skill yang digunakan aplikasi AI kamu. Pilih **Copy Skills** jika sudah tersedia. Untuk aplikasi yang bisa membaca berkas tanpa instalasi, berikan folder lengkap dan minta AI mengikuti SKILL.md. Detail yang dapat diperiksa bergantung pada akses AI ke file video, audio, dan alat eksekusi.
+```sh
+npx skills add jawirdev/copy-skills --skill copy-skills
+```
 
-**1 · Pelajari referensi**
+Choose your supported agent in the installer. For manual installation, copy the entire `skills/copy-skills/` directory, including the license, scripts and references, into the skill directory documented by your agent. No API key or cloud service is required by the bundled scripts.
 
-> Pakai Copy Skills untuk membedah video terlampir. Periksa teks kecil, gerak per frame, ritme potongan, transisi, warna, musik dan efek suara. Tunjukkan bukti waktunya, bagian yang masih perkiraan, dan buat style.json yang bisa kupakai lagi.
+The skill follows the [Agent Skills specification](https://agentskills.io/specification). Full analysis and rendering depend on the host's actual access to media and execution tools. Installation and rendering have not been verified across every agent.
 
-**2 · Terapkan ke materi baru**
+## Use with an AI assistant
 
-> Gunakan style.json ini untuk tiga klip saya. Buat video vertikal 12 detik. Pertahankan tempo pembukaan dan hubungan bunyi klik dengan gerak teks. Gunakan bahasa Indonesia, warna merek saya, dan audio baru. Render jika tersedia.
+Copy the complete [copy-skills directory](skills/copy-skills) into your host's skill directory, or provide its contents to a file-aware assistant and ask it to follow SKILL.md. Attach the reference and identify your target assets separately.
 
-**3 · Periksa hasil**
+> Study the attached reference. Trace cuts, type, motion, colors, sound cues and their timing. Flag estimates and gaps. Export a reusable style.json with no private content.
 
-> Bandingkan hasil render dengan profil tadi. Tunjukkan bagian yang sulit dibaca, potongan yang meleset dan suara yang tidak sinkron. Perbaiki lalu cek ulang.
+> Apply this profile to my three clips for a 12-second vertical edit. Keep the reveal sound 40 ms early, use my own colors and copy, then check readability and sync on the rendered result.
 
-## Apa yang ikut saat durasi berubah?
+A host that only sees sampled images cannot verify every frame or hear a soundtrack. The profile carries editing decisions between sessions without training a model. Use assets you have permission to reuse.
 
-Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sedangkan durasi gerak pendek dan jarak suara ke potongan dapat dikunci.
+## What it does
 
-| Peristiwa | Referensi 6 detik | Target 12 detik |
-| --- | ---: | ---: |
-| Bunyi sebelum pergantian gambar | 1,160 dtk | 2,360 dtk |
-| Gambar berganti | 1,200 dtk | 2,400 dtk |
-| Durasi animasi teks | 240 ms | 240 ms |
-| Awal pesan penutup | 4,000 dtk | 8,000 dtk |
+| Mode | Result |
+| --- | --- |
+| Study | Time-coded analysis and reusable style.json |
+| Apply | Target timeline, preview or rendered edit when tools permit |
+| Compare | Separate evidence and selected techniques per reference |
+| Review | Discrepancy log, corrections and verified output when rendering is available |
 
-## Coba alat lokal
+The bundled renderer handles supported 2D layers; advanced 3D, complex warps and audio mixing need another editor. It is not a video generation model.
 
-Jalankan dari folder utama repo dengan Python 3.9+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tiga perintah dasar ini cukup memakai pustaka standar Python. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.
+## Local helpers
+
+From the repository root, use Python 3.9+, FFmpeg and ffprobe. Tested with FFmpeg 7.1.6 and libx264. The first three helpers use the Python standard library. Choose new output paths for every run.
 
 ~~~sh
 mkdir work
-python3 skills/copy-skills/scripts/scan.py referensi.mp4 work/review
+python3 skills/copy-skills/scripts/scan.py reference.mp4 work/review
 python3 skills/copy-skills/scripts/retime.py skills/copy-skills/references/example.json 12000 work/plan.json
-python3 skills/copy-skills/scripts/roughcut.py work/plan.json work/preview.mp4 awal.png isi.mp4 akhir.jpg
+python3 skills/copy-skills/scripts/roughcut.py work/plan.json work/preview.mp4 first.png middle.mp4 last.jpg
+python3 -B -m unittest discover -s tests -v
 ~~~
 
-- **scan.py** mencatat metadata, perubahan gambar per frame dan level suara per 10 ms bila ada. Perbandingan otomatis memakai gambar kecil 160 × 90. AI perlu memeriksa sumber asli untuk detail kecil, isi teks dan jenis suara.
-- **retime.py** menyusun jadwal baru. Perintah di atas memakai contoh fiktif. Untuk proyek asli, ganti contoh dengan profil yang dibuat AI setelah memeriksa sumber.
-- **roughcut.py** membuat pratinjau MP4 tanpa suara, satu file per shot dasar ber-ID S. Video yang pendek akan menahan frame terakhir. Gunakan sumber SDR dengan piksel persegi. Pratinjau hanya menunjukkan ritme potongan. Untuk menambahkan teks dan efek, lanjutkan ke alat di bawah ini.
+1. Inspect scan.json, frames.csv and optional audio.csv. The scanner compares 160 × 90 thumbnails and reports 10 ms audio levels. It measures changes without labeling their cause. Inspect originals for small type, one-frame events and audio context.
+2. Use an assistant to write the actual profile after reviewing evidence. Replace the fictional example in the second command. The timing helper scales relative events, preserves fixed durations and sound offsets, and rejects holds below their declared minimum.
+3. Supply one square-pixel SDR source per contiguous S shot in timeline order. The silent MP4 preview fits media with black padding, starts clips at zero and freezes the last frame when needed. It omits overlays, transitions and audio. Use an editor or a render-capable assistant for finishing.
 
-## Cocokkan font dan efek
+## Match typography and effects
 
-> Bandingkan video referensi dengan hasil edit saya pada momen yang sama. Ukur posisi dan ukuran setiap elemen. Uji beberapa font dengan kata yang sama. Periksa frame sebelum, saat, dan sesudah efek. Perbaiki selisihnya, render ulang, lalu tunjukkan bagian yang masih berbeda.
+> Compare my reference and previous cut at corresponding moments. Test local fonts with the same word, measure the layers, correct the most visible deviations and recheck the encoded result. Identify remaining approximations.
 
-Pasang dependensi tambahan di lingkungan Python proyek. Gunakan [panduan pengukuran](skills/copy-skills/references/fidelity.md) dan [contoh layer](skills/copy-skills/references/layers.json). Ganti koordinat, teks dan berkas font sesuai sumber. Contoh layer berdurasi satu detik dan memerlukan video dasar minimal satu detik.
+See the [measurement guide](skills/copy-skills/references/fidelity.md) and [one-second layer recipe](skills/copy-skills/references/layers.json). Replace the sample regions, word, media and local fonts with your own.
 
 ~~~sh
-python3 -m pip install "Pillow>=10" "numpy>=1.23"
-python3 skills/copy-skills/scripts/measure.py referensi.mp4 --frame 30 --box 80 120 420 280 --light --threshold 100
-python3 skills/copy-skills/scripts/match_font.py referensi.mp4 --frame 30 --box 150 310 232 65 --text Orbit --fonts medium.ttf bold.ttf --sheet work/font.png
-python3 skills/copy-skills/scripts/layers.py work/preview.mp4 skills/copy-skills/references/layers.json work/hasil.mp4 --asset photo=foto.png --asset title=bold.ttf
+python3 -m pip install -r skills/copy-skills/requirements.txt
+python3 skills/copy-skills/scripts/measure.py reference.mp4 --frame 30 --box 80 120 420 280 --light --threshold 100
+python3 skills/copy-skills/scripts/match_font.py reference.mp4 --frame 30 --box 150 310 232 65 --text Orbit --fonts medium.ttf bold.ttf --sheet work/font.png
+python3 skills/copy-skills/scripts/layers.py work/preview.mp4 skills/copy-skills/references/layers.json work/result.mp4 --asset photo=photo.png --asset title=bold.ttf
 ~~~
 
-- **measure.py** mengukur posisi dan ukuran objek yang kontras terhadap latar. Isi `--box` dengan koordinat kiri, atas, lebar dan tinggi dalam piksel. Periksa area yang dipilih agar elemen lain tidak ikut terukur.
-- **match_font.py** membandingkan bentuk huruf dan jarak antarhuruf dengan kandidat lokal. Baris pertama gambar hasil adalah sampel referensi. Di bawahnya ada hingga tiga kandidat terbaik. Jika `unstable` bernilai `true`, cek kata atau frame lain. Nama font asli belum tentu bisa dipastikan.
-- **layers.py** merender teks dan gambar dengan keyframe, sudut membulat, rotasi, pergeseran horizontal sebagian gambar, sapuan bayangan diagonal, blur dan glow. Gunakan video SDR tegak dengan frame rate konstan, piksel persegi dan waktu mulai nol. Trek audio pertama disalin bila tersedia dan kompatibel dengan MP4. Pratinjau tanpa suara akan tetap tanpa suara. Efek 3D, distorsi kompleks dan mixing audio memerlukan alat lain.
+- Measure isolated high-contrast elements. Specify left, top, width and height in pixels. Verify crop boundaries and interfering pixels.
+- Compare the reference ink on the first row of the sheet with up to three local candidates. Check spacing, width error and stability across thresholds. A ranked candidate does not establish the exact original font.
+- Render keyframed text and images with rounded crops, rotation, horizontal strip displacement, diagonal shadow, blur and glow. Use an upright constant-rate SDR base starting at zero with square pixels. The renderer copies the first optional MP4-compatible audio stream. A silent preview stays silent. Use a capable editor for 3D, complex warps and mixing.
 
-Semua skrip berjalan lokal. Profil menyimpan keputusan editing untuk dipakai kembali tanpa melatih model. Pengaturan privasi aplikasi AI yang kamu pilih tetap berlaku.
+The helpers process local media. Your AI host has its own data handling settings. Keep private footage and transcripts out of public contributions. Use synthetic test inputs and include reproduction steps for bugs. [MIT license](LICENSE).
 
-## Kontribusi
+## Development
 
-Jalankan `python3 -B -m unittest discover -s tests -v` dari folder utama. Sertakan contoh sintetis yang dapat diulang ketika melaporkan bug. Hindari mengunggah materi pribadi, transkrip, atau file klien. Lisensi [MIT](LICENSE) berlaku untuk proyek ini. Gunakan aset yang memang boleh kamu gunakan.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and tests, [CHANGELOG.md](CHANGELOG.md) for changes, and the [skill entry point](skills/copy-skills/SKILL.md). The [evaluation cases](evals/README.md) are manual behavior checks, not published benchmark scores.
