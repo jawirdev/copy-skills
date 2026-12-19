@@ -24,6 +24,10 @@ npx skills add jawirdev/copy-skills --skill copy-skills
 
 Pilih agent yang didukung oleh installer. Untuk instalasi manual, salin seluruh folder `skills/copy-skills/` sesuai dokumentasi agent. Kemampuan analisis dan rendering bergantung pada akses media dan eksekusi agent; belum semua agent diuji.
 
+## Pembaruan skill
+
+AI diarahkan mengecek [versi terbaru](skills/copy-skills/version.json) sekali saat memulai proyek baru jika akses diizinkan. Lihat [panduan pembaruan](skills/copy-skills/references/updates.md). Salinan hasil instalasi atau upload ZIP tetap perlu diperbarui secara eksplisit. Offline tetap bisa digunakan. Pemeriksaan tidak menginstal kode atau menimpa pekerjaan otomatis.
+
 ## Mulai dari satu video
 
 Salin folder [skills/copy-skills](skills/copy-skills) lengkap ke direktori skill yang digunakan aplikasi AI kamu. Pilih **Copy Skills** jika sudah tersedia. Untuk aplikasi yang bisa membaca berkas tanpa instalasi, berikan folder lengkap dan minta AI mengikuti SKILL.md. Detail yang dapat diperiksa bergantung pada akses AI ke file video, audio, dan alat eksekusi.

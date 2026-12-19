@@ -24,6 +24,10 @@ Choose your supported agent in the installer. For manual installation, copy the 
 
 The skill follows the [Agent Skills specification](https://agentskills.io/specification). Full analysis and rendering depend on the host's actual access to media and execution tools. Installation and rendering have not been verified across every agent.
 
+## Updates
+
+Read the [version manifest](skills/copy-skills/version.json) or ask your assistant to check the current official version once at the start of a project. See [update guide](skills/copy-skills/references/updates.md). A repository link is not a persistent installation; installed and uploaded copies still need an explicit refresh. Offline use remains supported. Checks never install code or replace project files automatically.
+
 ## Use with an AI assistant
 
 Copy the complete [copy-skills directory](skills/copy-skills) into your host's skill directory, or provide its contents to a file-aware assistant and ask it to follow SKILL.md. Attach the reference and identify your target assets separately.
