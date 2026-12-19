@@ -1,0 +1,5 @@
+# Optional local beat and feature-motion analysis. Not needed for basic tools.
+librosa==0.10.2.post1
+opencv-python-headless==4.11.0.86
+numpy>=1.23,<2.3
+Pillow>=10

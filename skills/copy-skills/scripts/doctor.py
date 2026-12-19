@@ -17,7 +17,7 @@ def inventory():
                    "meets_minimum": sys.version_info >= (3, 9)},
         "executables_on_path": {name: bool(shutil.which(name))
                                 for name in ("ffmpeg", "ffprobe", "node", "npm")},
-        "optional_python_modules": {name: module(name) for name in ("PIL", "numpy")},
+        "optional_python_modules": {name: module(name) for name in ("PIL", "numpy", "cv2", "librosa")},
         "scope": "Local inventory only; no installs, codec tests, media inspection or host capability checks.",
         "next": "Verify actual media access, required codecs/filters and a short render when needed."
     }
