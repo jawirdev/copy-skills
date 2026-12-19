@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "duration_ms": 2000,
+  "replace_base_audio": false,
+  "cues": [
+    {
+      "id": "A01",
+      "asset": "music",
+      "start_ms": 0,
+      "source_in_ms": 0,
+      "duration_ms": 2000,
+      "gain_db": -12,
+      "fade_in_ms": 100,
+      "fade_out_ms": 200
+    },
+    {
+      "id": "A02",
+      "asset": "impact",
+      "start_ms": 800,
+      "source_in_ms": 0,
+      "duration_ms": 250,
+      "gain_db": -6,
+      "fade_out_ms": 30
+    }
+  ]
+}

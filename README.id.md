@@ -65,7 +65,7 @@ Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sed
 
 ## Audio dan teknik editing
 
-[Panduan audio](skills/copy-skills/references/audio.md) mencakup loudness, silence, kandidat perubahan RMS, dan sinkronisasi anchor yang sudah diperiksa. [Perpustakaan teknik](skills/copy-skills/references/techniques.md) berisi tujuh resep layer yang bisa diadaptasi. Deteksi beat musik otomatis dan mixing belum disertakan. [Protokol benchmark](evals/benchmark.md) belum memiliki hasil pengujian AI nyata.
+[Panduan audio](skills/copy-skills/references/audio.md) mencakup loudness, silence, kandidat perubahan RMS, dan sinkronisasi anchor yang sudah diperiksa. [Perpustakaan teknik](skills/copy-skills/references/techniques.md) berisi tujuh resep layer yang bisa diadaptasi. [Finishing lokal](skills/copy-skills/references/finishing.md) mendukung mixing cue audio, gain, fade dan pemeriksaan teknis MP4 melalui FFmpeg. Deteksi beat musik otomatis, ducking dan mixing lanjutan belum disertakan. [Protokol benchmark](evals/benchmark.md) belum memiliki hasil pengujian AI nyata.
 
 ## Coba alat lokal
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add local audio finishing with explicit cue trims, gain, fades, sample delays, limiting and encoded technical checks; preserve original video frames and require explicit existing-audio replacement (development 0.7.0).
+
 - Add nonblocking, project-scoped version awareness and an optional read-only update checker; introduce development version 0.6.0 (not a stable release).
 
 - Add link/ZIP quick start, session-vs-install distinction, minimal-input routing and a local capability inventory.
