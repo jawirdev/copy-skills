@@ -35,7 +35,7 @@ Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sed
 
 ## Coba alat lokal
 
-Jalankan dari folder utama repo dengan Python 3.9+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tidak perlu paket tambahan dari pip. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.
+Jalankan dari folder utama repo dengan Python 3.9+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tiga perintah dasar ini cukup memakai pustaka standar Python. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.
 
 ~~~sh
 mkdir work
@@ -46,9 +46,26 @@ python3 skills/copy-skills/scripts/roughcut.py work/plan.json work/preview.mp4 a
 
 - **scan.py** mencatat metadata, perubahan gambar per frame dan level suara per 10 ms bila ada. Perbandingan otomatis memakai gambar kecil 160 × 90. AI perlu memeriksa sumber asli untuk detail kecil, isi teks dan jenis suara.
 - **retime.py** menyusun jadwal baru. Perintah di atas memakai contoh fiktif. Untuk proyek asli, ganti contoh dengan profil yang dibuat AI setelah memeriksa sumber.
-- **roughcut.py** membuat pratinjau MP4 tanpa suara, satu file per shot dasar ber-ID S. Video yang pendek akan menahan frame terakhir. Gunakan sumber SDR dengan piksel persegi. Pratinjau hanya menunjukkan ritme potongan. Teks, efek, animasi dan mixing akhir memerlukan editor atau alat render yang tersedia bagi AI.
+- **roughcut.py** membuat pratinjau MP4 tanpa suara, satu file per shot dasar ber-ID S. Video yang pendek akan menahan frame terakhir. Gunakan sumber SDR dengan piksel persegi. Pratinjau hanya menunjukkan ritme potongan. Untuk menambahkan teks dan efek, lanjutkan ke alat di bawah ini.
 
-Profil menyimpan keputusan editing yang bisa dibaca ulang. Tidak ada pelatihan model, penentuan font otomatis, atau jaminan menyalin semua detail. Ketiga skrip berjalan lokal. Pengaturan privasi aplikasi AI yang kamu pilih tetap berlaku.
+## Cocokkan font dan efek
+
+> Bandingkan video referensi dengan hasil edit saya pada momen yang sama. Ukur posisi dan ukuran setiap elemen. Uji beberapa font dengan kata yang sama. Periksa frame sebelum, saat, dan sesudah efek. Perbaiki selisihnya, render ulang, lalu tunjukkan bagian yang masih berbeda.
+
+Pasang dependensi tambahan di lingkungan Python proyek. Gunakan [panduan pengukuran](skills/copy-skills/references/fidelity.md) dan [contoh layer](skills/copy-skills/references/layers.json). Ganti koordinat, teks dan berkas font sesuai sumber. Contoh layer berdurasi satu detik dan memerlukan video dasar minimal satu detik.
+
+~~~sh
+python3 -m pip install "Pillow>=10" "numpy>=1.23"
+python3 skills/copy-skills/scripts/measure.py referensi.mp4 --frame 30 --box 80 120 420 280 --light --threshold 100
+python3 skills/copy-skills/scripts/match_font.py referensi.mp4 --frame 30 --box 150 310 232 65 --text Orbit --fonts medium.ttf bold.ttf --sheet work/font.png
+python3 skills/copy-skills/scripts/layers.py work/preview.mp4 skills/copy-skills/references/layers.json work/hasil.mp4 --asset photo=foto.png --asset title=bold.ttf
+~~~
+
+- **measure.py** mengukur posisi dan ukuran objek yang kontras terhadap latar. Isi `--box` dengan koordinat kiri, atas, lebar dan tinggi dalam piksel. Periksa area yang dipilih agar elemen lain tidak ikut terukur.
+- **match_font.py** membandingkan bentuk huruf dan jarak antarhuruf dengan kandidat lokal. Baris pertama gambar hasil adalah sampel referensi. Di bawahnya ada hingga tiga kandidat terbaik. Jika `unstable` bernilai `true`, cek kata atau frame lain. Nama font asli belum tentu bisa dipastikan.
+- **layers.py** merender teks dan gambar dengan keyframe, sudut membulat, rotasi, pergeseran horizontal sebagian gambar, sapuan bayangan diagonal, blur dan glow. Gunakan video SDR tegak dengan frame rate konstan, piksel persegi dan waktu mulai nol. Trek audio pertama disalin bila tersedia dan kompatibel dengan MP4. Pratinjau tanpa suara akan tetap tanpa suara. Efek 3D, distorsi kompleks dan mixing audio memerlukan alat lain.
+
+Semua skrip berjalan lokal. Profil menyimpan keputusan editing untuk dipakai kembali tanpa melatih model. Pengaturan privasi aplikasi AI yang kamu pilih tetap berlaku.
 
 ## Kontribusi
 

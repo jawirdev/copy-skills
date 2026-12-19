@@ -1,0 +1,19 @@
+[
+  {
+    "id": "M01", "asset": "photo", "start_ms": 0, "end_ms": 1000,
+    "aspect": 1, "radius": 0.1, "ease": "smooth",
+    "keys": [
+      {"ms": 0, "height": 0.44, "angle": -6, "sweep": 1.1, "shift": 0, "band_y": 0.3, "band_h": 0.1, "blur": 3},
+      {"ms": 300, "height": 0.52, "angle": 2, "sweep": 0.5, "shift": 0.12, "band_y": 0.42, "band_h": 0.1, "blur": 0},
+      {"ms": 400, "height": 0.5, "angle": 0, "sweep": -0.1, "shift": 0, "band_y": 0.56, "band_h": 0.1, "blur": 0}
+    ]
+  },
+  {
+    "id": "T01", "asset": "title", "text": "Orbit", "tracking_em": 0.02,
+    "color": "#f7faff", "start_ms": 200, "end_ms": 1000,
+    "keys": [
+      {"ms": 0, "y": 0.9, "height": 0.05, "opacity": 0, "glow": 4},
+      {"ms": 150, "y": 0.82, "height": 0.06, "opacity": 1, "glow": 0}
+    ]
+  }
+]

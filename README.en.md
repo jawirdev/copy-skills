@@ -16,7 +16,7 @@ A host that only sees sampled images cannot verify every frame or hear a soundtr
 
 ## Local helpers
 
-From the repository root, use Python 3.9+, FFmpeg and ffprobe. Tested with FFmpeg 7.1.6 and libx264. No Python package installation is required. Choose new output paths for every run.
+From the repository root, use Python 3.9+, FFmpeg and ffprobe. Tested with FFmpeg 7.1.6 and libx264. The first three helpers use the Python standard library. Choose new output paths for every run.
 
 ~~~sh
 mkdir work
@@ -29,5 +29,22 @@ python3 -B -m unittest discover -s tests -v
 1. Inspect scan.json, frames.csv and optional audio.csv. The scanner compares 160 × 90 thumbnails and reports 10 ms audio levels. It measures changes without labeling their cause. Inspect originals for small type, one-frame events and audio context.
 2. Use an assistant to write the actual profile after reviewing evidence. Replace the fictional example in the second command. The timing helper scales relative events, preserves fixed durations and sound offsets, and rejects holds below their declared minimum.
 3. Supply one square-pixel SDR source per contiguous S shot in timeline order. The silent MP4 preview fits media with black padding, starts clips at zero and freezes the last frame when needed. It omits overlays, transitions and audio. Use an editor or a render-capable assistant for finishing.
+
+## Match typography and effects
+
+> Compare my reference and previous cut at corresponding moments. Test local fonts with the same word, measure the layers, correct the most visible deviations and recheck the encoded result. Identify remaining approximations.
+
+See the [measurement guide](skills/copy-skills/references/fidelity.md) and [one-second layer recipe](skills/copy-skills/references/layers.json). Replace the sample regions, word, media and local fonts with your own.
+
+~~~sh
+python3 -m pip install "Pillow>=10" "numpy>=1.23"
+python3 skills/copy-skills/scripts/measure.py reference.mp4 --frame 30 --box 80 120 420 280 --light --threshold 100
+python3 skills/copy-skills/scripts/match_font.py reference.mp4 --frame 30 --box 150 310 232 65 --text Orbit --fonts medium.ttf bold.ttf --sheet work/font.png
+python3 skills/copy-skills/scripts/layers.py work/preview.mp4 skills/copy-skills/references/layers.json work/result.mp4 --asset photo=photo.png --asset title=bold.ttf
+~~~
+
+- Measure isolated high-contrast elements. Specify left, top, width and height in pixels. Verify crop boundaries and interfering pixels.
+- Compare the reference ink on the first row of the sheet with up to three local candidates. Check spacing, width error and stability across thresholds. A ranked candidate does not establish the exact original font.
+- Render keyframed text and images with rounded crops, rotation, horizontal strip displacement, diagonal shadow, blur and glow. Use an upright constant-rate SDR base starting at zero with square pixels. The renderer copies the first optional MP4-compatible audio stream. A silent preview stays silent. Use a capable editor for 3D, complex warps and mixing.
 
 The helpers process local media. Your AI host has its own data handling settings. Keep private footage and transcripts out of public contributions. Use synthetic test inputs and include reproduction steps for bugs. [MIT license](LICENSE).
