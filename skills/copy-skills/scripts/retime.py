@@ -51,7 +51,7 @@ if __name__ == "__main__":
     parser.add_argument("target_ms", type=int)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    plan = project(json.loads(args.profile.read_text(encoding="utf-8")), args.target_ms)
+    plan = project(json.loads(args.profile.read_text(encoding="utf-8-sig")), args.target_ms)
     with args.output.open("x", encoding="utf-8") as result:
         json.dump(plan, result, indent=2, ensure_ascii=False)
         result.write("\n")
