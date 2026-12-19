@@ -1,0 +1,2 @@
+-r skills/copy-skills/requirements.txt
+PyYAML>=6,<7
