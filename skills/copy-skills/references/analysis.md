@@ -27,3 +27,7 @@ Build the base timeline as consecutive start-inclusive, end-exclusive ranges. As
 | Sync | Pair comparable anchors. Compute audio time minus visual time. Negative means sound leads. Name both anchors, uncertainty and unpaired events. If uncertainty exceeds the difference, leave the order unresolved. |
 
 Report methods and units for measurements, alternatives for font or software guesses, and the observable reason for each interpretation. Include unresolved details, contradictory observations and review gaps. Check all IDs and ensure shot durations cover the entire known base timeline exactly once.
+
+## Extract intent, not presets
+
+For each important repeated or explicitly requested technique, record the observable pattern, likely function (e.g. direct attention, establish continuity, convey energy), evidence and confidence. Distinguish signature traits, flexible choices and incidental content. A possible alternative is a target design hypothesis, not a claim about how the reference was produced. Note dependencies such as subject motion, camera, audio beats, text length, aspect ratio and available layers. Do not infer creator intent as fact.

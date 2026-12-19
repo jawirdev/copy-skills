@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Make adaptive style transfer the default, with faithful and creative options and explicit constraint priorities.
+- Add intent-based technique selection, adaptation decisions and target-aware review.
+- Add a minimum-hold timeline helper and regression tests; keep v1 style profiles and retiming behavior compatible.
+
 - Align skill metadata, portable licensing and dependency documentation with the Agent Skills format.
 - Add CLI installation instructions, English-first documentation and retain the Indonesian guide.
 - Add repository contract checks, CI and manual evaluation scenarios.

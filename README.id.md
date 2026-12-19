@@ -32,6 +32,10 @@ Salin folder [skills/copy-skills](skills/copy-skills) lengkap ke direktori skill
 
 > Bandingkan hasil render dengan profil tadi. Tunjukkan bagian yang sulit dibaca, potongan yang meleset dan suara yang tidak sinkron. Perbaiki lalu cek ulang.
 
+## Adaptasi, bukan sekadar copy-paste
+
+Mode adaptif menjadi default. AI mempertahankan karakter dan tujuan visual referensi sambil menyesuaikan komposisi, timing, aset dan efek dengan brief pengguna. Pilih faithful untuk replikasi dekat atau creative untuk improvisasi lebih bebas. Perbedaan rasio, jumlah foto, panjang teks dan musik bisa memerlukan timeline baru. Lihat [panduan adaptasi](skills/copy-skills/references/adaptation.md). Alat opsional `fit_holds.py` membantu membagi durasi shot baru tanpa melanggar batas minimum; keputusan kreatif dan audio tetap ditangani AI/editor.
+
 ## Apa yang ikut saat durasi berubah?
 
 Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sedangkan durasi gerak pendek dan jarak suara ke potongan dapat dikunci.

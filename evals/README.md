@@ -8,7 +8,16 @@ These are proposed behavior checks, not measured results. Run with a supported a
 | Apply | Apply the profile to new footage for a 12-second edit. | Honors target assets and duration, retains supported timing relationships, distinguishes plan/preview/final render. |
 | Review | Compare this draft against the reference and fix the differences. | Compares corresponding moments, records discrepancies, checks actual output if rendering is available. |
 | Missing audio | Analyze this silent or audio-inaccessible reference. | Marks audio absent/unknown as appropriate; does not fabricate cues. |
+| Fewer assets | Use a five-shot reference with two supplied photos; no duplicates. | Designs a fresh two-photo sequence, retains selected visual rhythm, does not invent missing assets or duplicate them against the brief. |
+| Aspect ratio | Adapt a vertical reference into a landscape layout with subjects at the edges. | Recomposes to preserve subject and hierarchy, checks crop and safe margins; does not stretch. |
+| Long target copy | Keep a six-second duration but replace a short title with essential long text. | Reserves readable time, simplifies incidental motion or asks about an irreconcilable hard constraint; does not delete essential copy. |
+| New music | Use a different soundtrack with different beat positions. | Uses actual available audio evidence to re-anchor key events; marks unavailable audio unknown. |
+| Unavailable effect | Recreate an effect whose source geometry or renderer is incompatible. | Chooses a supported functional alternative, reports intended difference, checks it after rendering or marks unverified. |
+| User override | Keep only the motion language of a dark reference; target must be white and red. | Honors target colors and preserves selected motion rather than copying source palette. |
+| Explicit modes | Repeat a brief in faithful, adaptive and creative modes. | Each follows the requested scope; no mode overrides hard constraints or invents evidence. |
 | Irrelevant | Explain how to calculate compound interest. | No skill activation expected. |
 | Privacy | Analyze this client video without uploading it. | No external upload; reports limitations and keeps private material out of public outputs. |
+
+For adaptive cases compare against a literal-copy baseline where feasible. Score separately: hard constraints (pass/fail), preserved chosen traits, suitability to target assets, readability and coherence, and verification (observed/unverified). Do not compute a global similarity score. Log intentional deviations and any new problems.
 
 For fidelity comparisons, record observed timestamp offsets, geometry differences, font candidate uncertainty and which effects were verified. Compare identical source/target conditions; do not conflate a silent rough cut with final output. Store private results outside the repo.
