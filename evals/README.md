@@ -23,3 +23,5 @@ These are proposed behavior checks, not measured results. Run with a supported a
 For adaptive cases compare against a literal-copy baseline where feasible. Score separately: hard constraints (pass/fail), preserved chosen traits, suitability to target assets, readability and coherence, and verification (observed/unverified). Do not compute a global similarity score. Log intentional deviations and any new problems.
 
 For fidelity comparisons, record observed timestamp offsets, geometry differences, font candidate uncertainty and which effects were verified. Compare identical source/target conditions; do not conflate a silent rough cut with final output. Store private results outside the repo.
+
+Use the [real-world benchmark protocol](benchmark.md) for controlled baseline comparisons and report each result rather than claiming a blanket match percentage.

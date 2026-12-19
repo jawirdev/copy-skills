@@ -45,6 +45,10 @@ The bundled renderer handles supported 2D layers; advanced 3D, complex warps and
 
 The optional local [pacing helper](skills/copy-skills/references/pacing-review.md) provides scene candidates, shot statistics, normalized pacing bins and descriptive reference/target comparisons. It reuses adapted MIT code from Open Edits and REAV, with [attribution and licenses](skills/copy-skills/THIRD_PARTY_NOTICES.md). The review workflow uses separate reviewers when available and verifies changes on rendered output. Candidates and numerical differences do not by themselves prove editing quality.
 
+## Audio and technique cards
+
+Use the [audio guide](skills/copy-skills/references/audio.md) for local loudness, silence, RMS-rise candidates and reviewed-anchor sync. Use the [technique library](skills/copy-skills/references/techniques.md) for seven original, adaptable layer recipes. Neither automatic musical beat identification nor audio mixing is bundled. See [benchmark protocol](evals/benchmark.md) for real-world evaluation targets; results are not yet established.
+
 ## Local helpers
 
 From the repository root, use Python 3.9+, FFmpeg and ffprobe. Tested with FFmpeg 7.1.6 and libx264. The first three helpers use the Python standard library. Choose new output paths for every run.

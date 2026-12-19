@@ -1,11 +1,11 @@
 # Third-party notices and upstream reuse
 
-Copy Skills is MIT licensed. The following portions in scripts/pacing.py were adapted from upstream MIT code retrieved on 2026-12-19. Git blob SHAs identify the exact source file contents; they are not commit SHAs.
+Copy Skills is MIT licensed. The following portions in scripts/pacing.py and scripts/audio.py were adapted from upstream MIT code retrieved on 2026-12-19. Git blob SHAs identify the exact source file contents; they are not commit SHAs.
 
 ## Open Edits
 
 Source: https://github.com/kevinbadi/open-edits/blob/main/skills/reverse-engineer/scripts/study.py
-Blob: `82611f50a147b5de1b35e4ae673a8d670e51c19b`. Adapted scene-detection and shot statistics. Removed downloads, automatic updates, short-shot exclusion and automatic candidate merging; local-only, explicit duration, validated cuts and evidence status.
+Blob: `82611f50a147b5de1b35e4ae673a8d670e51c19b`. Adapted scene-detection and shot statistics. Removed downloads, automatic updates, short-shot exclusion and automatic candidate merging; local-only, explicit duration, validated cuts and evidence status. Also adapted the EBU R128 and silence parsing approach for scripts/audio.py; removed automatic transcription and downloads, added explicit track selection, local-only execution, failure checking and distinct time origins.
 
 MIT License
 
@@ -61,5 +61,7 @@ SOFTWARE.
 ## Workflow inspiration (no source code copied)
 
 ReelMimic (https://github.com/edenfunf/reelmimic): separate production/review responsibilities and before/after evidence. The review procedure here is newly written; separate-agent availability depends on the host.
+
+Video Shotcraft (https://github.com/Vincentwei1021/video-shotcraft): technique-card selection by shot function and target constraints. Local starter cards are newly authored; no upstream recipe code, assets or Apache-licensed files are copied.
 
 No upstream media, fonts, models, network download logic or cloud services are bundled.
