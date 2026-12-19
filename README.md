@@ -4,7 +4,15 @@
 
 Copy Skills is a portable AI skill for studying a reference video and adapting its editing style to new material. It combines a [review protocol](skills/copy-skills/references/analysis.md), a [reusable profile](skills/copy-skills/references/example.json) and a [transfer guide](skills/copy-skills/references/transfer.md).
 
-## Install
+## Quick start — no master prompt required
+
+**Already installed?** Attach the reference and your photos/clips in one request: “Use Copy Skills to edit these assets like my reference. Adapt it to fit.” You can also send only a reference and ask for analysis.
+
+**Not installed?** In a file-aware chat assistant, share the [repository](https://github.com/jawirdev/copy-skills) and ask it to read [SKILL.md](skills/copy-skills/SKILL.md) plus relevant resources. If it cannot open GitHub, download the [repository ZIP](https://github.com/jawirdev/copy-skills/archive/refs/heads/main.zip) and provide the complete skill folder (or ZIP if the host can extract it). Attach the reference and target assets together, with any required brief. Reading files is session use, not persistent installation. A chat host without file or video access cannot execute the full skill; use supplied frames/audio or a suitable host instead.
+
+The skill works from current inputs, not developer conversation history. It routes by actual tool/media access and asks only for blocking information. See [start guide](skills/copy-skills/references/start.md) and [unfamiliar-style analysis](skills/copy-skills/references/generalization.md). Cross-host usability and genre coverage are not yet validated by agent benchmarks.
+
+## Install (optional)
 
 With the [Agent Skills CLI](https://github.com/vercel-labs/skills) (Node.js and npm required):
 

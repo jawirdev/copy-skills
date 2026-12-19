@@ -1,6 +1,6 @@
 # Real-world benchmark protocol (not run)
 
-Run the same licensed or synthetic input and user brief on the same host/model, first without Copy Skills and then with it, in independent clean sessions. Keep tool access, budgets, model settings and deliverable requirements constant. Randomize/blind the review order where feasible. Record commit, host, media metadata, tool calls, tokens if exposed, runtime, output paths and evidence coverage. Do not publish private media. All 12 cases below are unrun; no model quality score exists yet.
+Run the same licensed or synthetic input and user brief on the same host/model, first without Copy Skills and then with it, in independent clean sessions. Keep tool access, budgets, model settings and deliverable requirements constant. Randomize/blind the review order where feasible. Record commit, host, media metadata, tool calls, tokens if exposed, runtime, output paths and evidence coverage. Do not publish private media. All 12 cases below are unrun; no model quality score exists yet. Also use the [generalization and onboarding suite](generalization.md) with independent, previously unseen references and no developer chat history. Published scenarios are development checks, not blind holdouts.
 
 | ID | Reference and target setup | Hard checks |
 | --- | --- | --- |
