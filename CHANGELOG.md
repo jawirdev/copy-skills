@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Address Field Test #01 (issue #12): renderer-independent CFR MP4 and part audits, selective retry ranges, per-layer motion diagnostics and numerical easing/FPS comparisons (development 0.11.0). No automatic rendering or universal smoothness thresholds. Real field retest remains outstanding.
+
 - Clarify selective multi-reference use, source roles, conflict resolution and delegated creative choices (development 0.10.1). No new tools or dependencies.
 
 - Add opt-in local external renderer adapters, staged verified publication and synthetic engine smoke fixtures (development 0.10.0). Actual engine/host support depends on smoke results and environment; no automatic installation or cloud rendering.
