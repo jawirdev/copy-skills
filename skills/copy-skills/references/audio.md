@@ -16,7 +16,7 @@ Silence times are relative to the first decoded audio timestamp. Onset candidate
 
 ## Anchor and adapt
 
-Identify audible events, attack/peak/tail, intentional silence, musical phrase and downbeat where supported. Map important cuts/reveals to the intended audio event. Preserve desired lead/lag only when suitable for target material. Do not move mandatory speech or compress reading time to hit a beat. If music differs, build a new timing grid from listened/verified anchors. Do not claim BPM based solely on an RMS peak or arbitrary intervals.
+Identify audible events, attack/peak/tail, intentional silence, musical phrase and downbeat where supported. Map important cuts/reveals to the intended audio event when a visual event is justified. An audio anchor is not a command to cut, reframe or replace an asset. Use [independent visual pacing](pacing-review.md#independent-visual-pacing-for-speech-lyrics-and-dense-audio) for fast speech or lyrics and keep the required source audio intact. Preserve desired lead/lag only when suitable for target material. Do not move mandatory speech or compress reading time to hit a beat. If music differs, build a new timing grid from listened/verified anchors. Do not claim BPM based solely on an RMS peak or arbitrary intervals.
 
 For reviewed anchors in one common clock, use an input JSON such as {"audio_ms":[400,900,1400],"visual_ms":[420,880,1420]} and:
 

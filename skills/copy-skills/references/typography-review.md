@@ -25,6 +25,10 @@ Choose word, line, glyph, mask or path animation based on the reference, not by 
 
 The bundled layers renderer now supports directional reveal and a declarative multi-stroke brush mask. See [visual-effects.md](visual-effects.md) for usage. It reveals existing ink along authored paths; it does not recover vector strokes from arbitrary fonts. Verify final coverage against the original alpha mask, readable hold after reveal, overlap and pen-lift separation, and compare at normal playback speed. If paths reveal neighboring letters too early or miss ink at completion, use separate masks or a capable vector renderer instead. Do not enlarge a brush solely to hide a poor trajectory. Preserve intentional partial reveals. Check the final encoded frames, not just the editable scene.
 
+## Time text independently of visual scenes
+
+For speech, quotes, subtitles and lyrics, identify actual spoken/sung wording and timing before authoring. Maintain separate text cue intervals and visual scene intervals on one clock. Multiple text groups can share a scene; avoid a mandatory asset replacement or camera move at every cue. Select progressive reveal, phrase replacement, highlight or a stable block as appropriate; budget fully legible hold as well as animation duration. Keep current words sharp; outgoing blur/fade is optional only if it does not obscure or compete with active text. When speech outpaces comfortable reading, simplify layout and effects before sacrificing content; disclose impossible timing constraints. See [independent visual pacing](pacing-review.md#independent-visual-pacing-for-speech-lyrics-and-dense-audio). Review normal-speed playback with actual audio.
+
 ## Check raster quality at peak zoom
 
 For important raster layers calculate the actual oriented source crop, largest displayed size and zoom. Use the optional sampling helper:
