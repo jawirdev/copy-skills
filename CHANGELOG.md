@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development 0.16.1 keeps the freeze. Reject incomplete scan evidence, restrict manifest-selected paths, detect changes during verification, bound stalled subprocesses and recognize numeric release candidates offline. Use Python 3.11+ for media, Pillow 13+ and the updated dependency files. Keep profile v1. See [audit, migration and residual risks](evals/technical-security.md).
+
 - Development 0.16.0 begins feature freeze. Route instructions by deliverable, separate evidence from permissions and share media limits across preview, verification and finishing. Stage previews before no-overwrite publication, bound detailed probes, reject ambiguous profiles and bindings, and refuse manifest redirects. Profile v1 and CLI names remain. Read [migration limits and test evidence](evals/architecture.md) before upgrading and use the [release checklist](evals/release-checklist.md).
 
 - Development 0.15.0 improves offline routing, reports missing prerequisites by task and accepts UTF-8 BOM in local plans. Silent previews preserve single-frame cuts and accept fractional FPS. Ducking aligns sidechain blocks and exposes premature compressor EOF to verification. Add isolated Windows/macOS planning checks and [compatibility evidence](evals/compatibility.md). No new runtime dependency or profile migration.

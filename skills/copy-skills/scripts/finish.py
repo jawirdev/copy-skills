@@ -175,6 +175,7 @@ def verify(path, expected_ms=None, audio="any", width=None, height=None, max_pea
         raise ValueError("Expected duration must be positive integer ms.")
     if type(max_peak) not in (int, float) or not math.isfinite(max_peak) or not -60 <= max_peak <= 0:
         raise ValueError("Invalid peak limit.")
+    before = revision(path)
     videos, audios = streams(path)
     if len(videos) != 1:
         raise ValueError("Expected exactly one moving video stream.")
@@ -205,6 +206,8 @@ def verify(path, expected_ms=None, audio="any", width=None, height=None, max_pea
             issues.append("True peak could not be measured.")
         elif peak > max_peak:
             issues.append("Encoded true peak exceeds requested limit.")
+    if revision(path) != before:
+        issues.append("File changed during verification.")
     return {"status": "fail" if issues else "technical_checks_passed",
             "video_ms": ms, "width": v["width"], "height": v["height"],
             "audio_streams": len(audios), "audio_levels": levels, "issues": issues,
@@ -218,6 +221,7 @@ def mix(base, plan, assets, output):
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     total, cues = validate(plan)
+    base_version = revision(base)
     videos, audios = streams(base)
     if len(videos) != 1 or abs(float(videos[0].get("start_time", "nan"))) > .001:
         raise ValueError("Use one zero-start video stream.")
@@ -274,10 +278,14 @@ def mix(base, plan, assets, output):
             "-filter_complex", ";".join(graph), "-map", "0:V:0", "-map", "[mix]",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-map_metadata", "-1",
             "-map_chapters", "-1", "-movflags", "+faststart", str(tmp)], check=True, timeout=1800)
+        staged = revision(tmp)
         report = verify(tmp, total, "present", videos[0]["width"], videos[0]["height"],
                         compare_base=base)
         if report["issues"]:
             raise ValueError("Final technical verification failed: " + "; ".join(report["issues"]))
+        if (tmp.is_symlink() or revision(tmp) != staged or revision(base) != base_version or
+                any(revision(source) != value for source, value in versions.items())):
+            raise ValueError("Input or mix changed during verification.")
         os.link(tmp, output)
         report["decoded_video_unchanged"] = True
         return report

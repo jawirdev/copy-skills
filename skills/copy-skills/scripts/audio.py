@@ -12,6 +12,8 @@ import re
 import statistics
 import subprocess
 
+from media_contract import manifest_path
+
 
 def number(value):
     try:
@@ -85,7 +87,11 @@ def measure(source):
 def onsets(scan_dir, rise_db=8, min_gap_ms=80):
     """Find RMS rises in existing 10 ms scan windows, not spectral onsets."""
     scan_dir = Path(scan_dir)
-    meta = json.loads((scan_dir / "scan.json").read_text(encoding="utf-8-sig"))
+    metadata = manifest_path(scan_dir, "scan.json")
+    windows = manifest_path(scan_dir, "audio.csv")
+    if not metadata.is_file():
+        raise ValueError("Missing scan metadata.")
+    meta = json.loads(metadata.read_text(encoding="utf-8-sig"))
     if not isinstance(meta, dict) or "audio_index" not in meta:
         raise ValueError("Missing scan audio metadata.")
     index = meta["audio_index"]
@@ -93,7 +99,7 @@ def onsets(scan_dir, rise_db=8, min_gap_ms=80):
     if "audio_windows" in meta and (type(expected) is not int or expected < 0):
         raise ValueError("Invalid window count.")
     if index is None:
-        if expected or (scan_dir / "audio.csv").exists():
+        if expected or windows.exists():
             raise ValueError("Conflicting audio evidence.")
         return {"audio_status": "absent", "candidates": []}
     if type(index) is not int or index < 0:
@@ -104,7 +110,9 @@ def onsets(scan_dir, rise_db=8, min_gap_ms=80):
         raise ValueError("Scan has no shared container origin; establish timing first.")
     candidates, previous, last_time = [], None, None
     count = 0
-    with (scan_dir / "audio.csv").open(newline="", encoding="utf-8") as f:
+    if not windows.is_file():
+        raise ValueError("Missing audio windows.")
+    with windows.open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             count += 1
             if row.get("rms_dbfs") is None:

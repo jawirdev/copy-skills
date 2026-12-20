@@ -119,3 +119,19 @@ class ExternalTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     render(p,dict(spec(),frames=9),bad,True)
                 self.assertFalse(bad.exists())
+
+    def test_changed_stage_never_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)/"project"
+            fixture(project, "remotion")
+            out = Path(tmp)/"out.mp4"
+            def generate(cmd, *args):
+                Path(cmd[4]).write_bytes(b"original")
+            def replace(stage, spec):
+                stage.write_bytes(b"changed")
+                return dict(status="technical_checks_passed")
+            with patch("external_render.run", side_effect=generate), \
+                 patch("external_render.inspect", side_effect=replace), \
+                 self.assertRaisesRegex(ValueError, "changed"):
+                render(project, spec(), out, True)
+            self.assertFalse(out.exists())

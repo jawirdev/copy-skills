@@ -8,12 +8,12 @@ Until the [release gates](evals/release-checklist.md) are reviewed, limit change
 
 ## Local setup
 
-Install Python 3.9+, FFmpeg/ffprobe with libx264, and at least two local font families for font matching tests. From the repository root:
+Install Python 3.11+, FFmpeg/ffprobe with libx264, and at least two local font families for font matching tests. From the repository root:
 
 ```sh
 python3 -m venv .venv
 # Activate the environment for your operating system.
-python -m pip install -r requirements-dev.txt
+python -m pip install --only-binary=:all: -r requirements-dev.txt
 python -B -m unittest discover -s tests -v
 ```
 

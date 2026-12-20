@@ -1,6 +1,5 @@
 """Composite animated text and image layers on a constant-rate SDR video."""
 import argparse
-from media_contract import watch_pipes as _watch_pipes
 import json
 import math
 import os
@@ -11,6 +10,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
+from media_contract import watch_pipes as _watch_pipes
 from media_contract import PROBE_LIMIT, bind, checked_stream, dimensions, rate, timeline
 from match_font import lettering
 from graphics import bands, primitive, local_effects, validate_path
