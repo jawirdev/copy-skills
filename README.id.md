@@ -6,7 +6,7 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 [English guide](README.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
 
-**Versi 0.16.0 memasuki feature freeze.** Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
+**Versi 0.16.1 dalam feature freeze.** Baca [audit keamanan dan batas pembaruan](evals/technical-security.md). Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
 
 ## Mulai tanpa ribet
 
@@ -83,7 +83,7 @@ Contoh simulasi dari profil bawaan. Waktu potongan mengikuti proporsi video, sed
 
 ## Coba alat lokal
 
-Jalankan dari folder utama repo dengan Python 3.9+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tiga perintah dasar ini cukup memakai pustaka standar Python. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.
+Jalankan dari folder utama repo dengan Python 3.11+, FFmpeg dan ffprobe. Pengujian menggunakan FFmpeg 7.1.6 dengan libx264. Tiga perintah dasar ini cukup memakai pustaka standar Python. Gunakan folder kerja baru. Ganti nama file sesuai materi milikmu.
 
 ~~~sh
 mkdir work

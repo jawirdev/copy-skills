@@ -11,7 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from audio import parse_levels
-from media_contract import MAX_MS, bind
+from media_contract import MAX_MS, bind, revision
 
 RATE = 48000
 MAX_CUES = 32
@@ -32,7 +32,7 @@ def input_args(path):
 def probe(path):
     return json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", *input_args(local(path)), "-show_streams",
-        "-of", "json"]))["streams"]
+        "-of", "json"], timeout=180))["streams"]
 
 
 def streams(path):
@@ -136,12 +136,12 @@ def extract(source, cue, output):
     subprocess.run(FF + input_args(source) + [
         "-map", "0:a:0", "-vn", "-sn", "-dn", "-af", filters,
         "-t", f"{cue['duration_ms']/1000:.3f}", "-c:a", "pcm_f32le",
-        "-f", "f32le", str(output)], check=True)
+        "-f", "f32le", str(output)], check=True, timeout=1800)
     if output.stat().st_size != count * 2 * 4:
         raise ValueError(f"Cue {cue['id']} exceeds decoded source audio; trim or supply a longer asset.")
 
 
-def decode_check(path, meter=False, hash_frames=False, timeout=None):
+def decode_check(path, meter=False, hash_frames=False, timeout=1800):
     """Decode all mapped streams once, optionally hash video and meter first audio."""
     cmd = FF + ["-hide_banner", "-nostats"]
     if meter:
@@ -175,6 +175,7 @@ def verify(path, expected_ms=None, audio="any", width=None, height=None, max_pea
         raise ValueError("Expected duration must be positive integer ms.")
     if type(max_peak) not in (int, float) or not math.isfinite(max_peak) or not -60 <= max_peak <= 0:
         raise ValueError("Invalid peak limit.")
+    before = revision(path)
     videos, audios = streams(path)
     if len(videos) != 1:
         raise ValueError("Expected exactly one moving video stream.")
@@ -205,15 +206,12 @@ def verify(path, expected_ms=None, audio="any", width=None, height=None, max_pea
             issues.append("True peak could not be measured.")
         elif peak > max_peak:
             issues.append("Encoded true peak exceeds requested limit.")
+    if revision(path) != before:
+        issues.append("File changed during verification.")
     return {"status": "fail" if issues else "technical_checks_passed",
             "video_ms": ms, "width": v["width"], "height": v["height"],
             "audio_streams": len(audios), "audio_levels": levels, "issues": issues,
             "scope": "Decode, declared dimensions/duration, audio presence and peak; not a creative or sync review."}
-
-
-def _revision(source):
-    st = source.stat()
-    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
 def mix(base, plan, assets, output):
@@ -223,6 +221,7 @@ def mix(base, plan, assets, output):
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     total, cues = validate(plan)
+    base_version = revision(base)
     videos, audios = streams(base)
     if len(videos) != 1 or abs(float(videos[0].get("start_time", "nan"))) > .001:
         raise ValueError("Use one zero-start video stream.")
@@ -240,7 +239,7 @@ def mix(base, plan, assets, output):
         inputs, graph, by_id = [], [], {}
         # Only identical decoded slices share storage. Gains, fades and delays stay independent.
         slices = {}
-        versions = {source: _revision(source) for source in set(assets.values())}
+        versions = {source: revision(source) for source in set(assets.values())}
         for i, cue in enumerate(cues, 1):
             source = assets[cue["asset"]]
             key = source, cue["source_in_ms"], cue["duration_ms"]
@@ -261,7 +260,7 @@ def mix(base, plan, assets, output):
             label = f"[a{i}]"
             graph.append(f"[{i}:a:0]" + ",".join(filters) + label)
             by_id[cue["id"]] = label
-        if any(_revision(source) != version for source, version in versions.items()):
+        if any(revision(source) != version for source, version in versions.items()):
             raise ValueError("Source changed during extraction. Restart with stable inputs.")
         samples = total * 48
         if "ducking" in plan:
@@ -278,11 +277,15 @@ def mix(base, plan, assets, output):
         subprocess.run(FF + input_args(base) + inputs + [
             "-filter_complex", ";".join(graph), "-map", "0:V:0", "-map", "[mix]",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-map_metadata", "-1",
-            "-map_chapters", "-1", "-movflags", "+faststart", str(tmp)], check=True)
+            "-map_chapters", "-1", "-movflags", "+faststart", str(tmp)], check=True, timeout=1800)
+        staged = revision(tmp)
         report = verify(tmp, total, "present", videos[0]["width"], videos[0]["height"],
                         compare_base=base)
         if report["issues"]:
             raise ValueError("Final technical verification failed: " + "; ".join(report["issues"]))
+        if (tmp.is_symlink() or revision(tmp) != staged or revision(base) != base_version or
+                any(revision(source) != value for source, value in versions.items())):
+            raise ValueError("Input or mix changed during verification.")
         os.link(tmp, output)
         report["decoded_video_unchanged"] = True
         return report

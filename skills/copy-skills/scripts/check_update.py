@@ -16,20 +16,33 @@ def validate(data):
             or data["schema"] != 1 or data.get("skill") != "copy-skills"):
         raise ValueError("Invalid Copy Skills manifest.")
     version = data.get("version")
-    if not isinstance(version, str) or not re.fullmatch(r"(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})", version):
-        raise ValueError("Expected a numeric development version x.y.z.")
-    return tuple(map(int, version.split(".")))
+    component = r"(0|[1-9][0-9]{0,5})"
+    pattern = rf"{component}\.{component}\.{component}(?:-rc\.{component})?"
+    match = re.fullmatch(pattern, version) if isinstance(version, str) else None
+    if not match:
+        raise ValueError("Expected x.y.z or x.y.z-rc.N.")
+    major, minor, patch, rc = match.groups()
+    return int(major), int(minor), int(patch), rc is None, int(rc or 0)
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate manifest field.")
+    return fields
 
 
 def decode(raw):
     if len(raw) > MAX_BYTES:
         raise ValueError("Manifest too large.")
-    data = json.loads(raw)
+    data = json.loads(raw, object_pairs_hook=unique_fields)
     validate(data)
     return data
 
 
 def read_local(path):
+    if not Path(path).is_file():
+        raise ValueError("Use a regular manifest file.")
     with Path(path).open("rb") as f:
         return decode(f.read(MAX_BYTES + 1))
 

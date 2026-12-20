@@ -4,7 +4,7 @@
 
 Copy Skills is a portable AI skill for studying a reference video and adapting its editing style to new material. It combines a [review protocol](skills/copy-skills/references/analysis.md), a [reusable profile](skills/copy-skills/references/example.json) and a [transfer guide](skills/copy-skills/references/transfer.md).
 
-**0.16.0 feature freeze.** See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
+**0.16.1 feature freeze.** Review [security findings and upgrade limits](evals/technical-security.md). See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
 
 ## Quick start — no master prompt required
 
@@ -77,7 +77,7 @@ Use the [audio guide](skills/copy-skills/references/audio.md) for local loudness
 
 ## Local helpers
 
-From the repository root, use Python 3.9+, FFmpeg and ffprobe. Tested with FFmpeg 7.1.6 and libx264. The first three helpers use the Python standard library. Choose new output paths for every run.
+From the repository root, use Python 3.11+, FFmpeg and ffprobe. Tested with FFmpeg 7.1.6 and libx264. The first three helpers use the Python standard library. Choose new output paths for every run.
 
 ~~~sh
 mkdir work

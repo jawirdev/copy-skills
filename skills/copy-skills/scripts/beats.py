@@ -123,7 +123,7 @@ def analyze_file(source, window_seconds=None):
     data = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "a:0",
         "-show_entries", "stream=index,start_time:format=start_time", "-of", "json",
-        str(source)]))
+        str(source)], timeout=180))
     if not data.get("streams"):
         return {"status": "audio_absent", "tempo_bpm_estimate": None,
                 "beat_candidates_ms": [], "onset_candidates_ms": []}
@@ -131,7 +131,7 @@ def analyze_file(source, window_seconds=None):
         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file",
         "-i", str(source), "-map", "0:a:0", "-vn", "-sn", "-dn",
         "-ac", "1", "-ar", str(SR), "-t", str(MAX_SECONDS+1),
-        "-c:a", "pcm_f32le", "-f", "f32le", "-"])
+        "-c:a", "pcm_f32le", "-f", "f32le", "-"], timeout=1800)
     report = analyze(np.frombuffer(raw, dtype="<f4"), window_seconds)
     report["stream_index"] = data["streams"][0]["index"]
     report["stream_start_metadata_s"] = data["streams"][0].get("start_time")

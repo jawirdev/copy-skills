@@ -4,6 +4,7 @@ OpenCV Shi-Tomasi features, forward/backward Lucas-Kanade and robust
 partial-affine fitting. No identity tracking, interpolation or 3D recovery.
 """
 import argparse
+from media_contract import manifest_path
 import json
 import math
 from pathlib import Path
@@ -106,7 +107,7 @@ def estimate(a, b, delta_ms, box=None):
     return result
 
 
-def sequence(spec, directory):
+def sequence(spec, directory, allow_roots=()):
     if not isinstance(spec, dict) or set(spec) != {"frames"}:
         raise ValueError("Supply a frames manifest.")
     frames = spec["frames"]
@@ -123,9 +124,10 @@ def sequence(spec, directory):
             raise ValueError("Use local paths and strictly increasing verified timestamps.")
         last = frame["time_ms"]
     result = []
-    first = gray(directory / frames[0]["path"])
-    for a, b in zip(frames, frames[1:]):
-        second = gray(directory / b["path"])
+    paths = [manifest_path(directory, f["path"], allow_roots) for f in frames]
+    first = gray(paths[0])
+    for a, b, path in zip(frames, frames[1:], paths[1:]):
+        second = gray(path)
         if b.get("break_before", False):
             reading = {"status": "skipped_boundary", "transform": None}
         else:
@@ -141,9 +143,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("manifest", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--allow-root", type=Path, action="append", default=[])
     a = p.parse_args()
     spec = json.loads(a.manifest.read_text(encoding="utf-8-sig"))
-    result = sequence(spec, a.manifest.resolve().parent)
+    result = sequence(spec, a.manifest.resolve().parent, a.allow_root)
     with a.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2, allow_nan=False)
         f.write("\n")

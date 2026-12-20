@@ -60,3 +60,19 @@ class PortableTests(unittest.TestCase):
         self.cli("audio.py", "cues", str(cues), "report.json")
         self.assertEqual(json.loads((self.work / "report.json").read_bytes())["status"],
                          "review_required")
+
+    def test_candidate_manifest_offline(self):
+        data = json.loads((self.pkg / "version.json").read_bytes())
+        local = self.pkg / "version.json"
+        remote = self.work / "next.json"
+        for a, b, expected in (("0.16.0", "1.0.0-rc.1", "update_available"),
+                               ("1.0.0-rc.2", "1.0.0-rc.10", "update_available"),
+                               ("1.0.0-rc.1", "1.0.0", "update_available"),
+                               ("1.0.0", "1.0.0-rc.1", "local_ahead"),
+                               ("1.0.0-rc.1", "1.0.0-rc.1", "version_match"),
+                               ("1.0.0", "1.0.0-rc.01", "unknown")):
+            local.write_text(json.dumps(dict(data, version=a)), encoding="utf-8")
+            remote.write_text(json.dumps(dict(data, version=b)), encoding="utf-8")
+            result = json.loads(self.cli("check_update.py", "--manifest", str(remote)))
+            self.assertEqual(result["status"], expected)
+            self.assertEqual(json.loads(local.read_bytes())["version"], a)

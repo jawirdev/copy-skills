@@ -35,7 +35,7 @@ For multi-sample comparison and text motion, read [typography-review.md](typogra
 
 For every visible effect record its ID, owner layer, stacking order, mask shape, anchor, start, peak, last active frame, recovery, units, interpolation and audio cue. Inspect what **stays fixed**. A displacement affecting a card edge should leave separate controls intact. Distinguish an actual duplicate from motion blur by following both contours. Distinguish a moving light boundary from a whole-frame flash. Rebuild the base pose first, then masks, echo layers, deformation, blur, glow and grade in the observed order. Check each layer alone and combined.
 
-Copy [layers.json](layers.json) to a private target file and replace its demo values with measurements and the target plan. It is a separate render recipe in target time. Bind each asset explicitly on the command line. Use Python with Pillow 10+ and NumPy 1.23+, ffprobe and FFmpeg with libx264.
+Copy [layers.json](layers.json) to a private target file and replace its demo values with measurements and the target plan. It is a separate render recipe in target time. Bind each asset explicitly on the command line. Use Python with Pillow 13+ and NumPy 1.23+, ffprobe and FFmpeg with libx264.
 
 ~~~sh
 python3 scripts/layers.py base.mp4 target-layers.json render.mp4 --asset photo=portrait.png --asset title=chosen.ttf

@@ -16,7 +16,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from media_contract import PROBE_LIMIT, checked_stream, timeline
+from media_contract import revision, PROBE_LIMIT, checked_stream, timeline
 
 SCRIPTS = Path(__file__).resolve().parent
 SAFE_ENV = ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "TMP", "TEMP",
@@ -92,6 +92,9 @@ def command(project,spec,output):
 
 def run(cmd,cwd,timeout,env=None,capture=False):
     # Terminate the process group on timeout; supports POSIX hosts.
+    if env is None:
+        env={k:os.environ[k] for k in SAFE_ENV if k in os.environ}
+        env.update(CI="1",DO_NOT_TRACK="1")
     with subprocess.Popen(cmd,cwd=cwd,env=env,stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE if capture else None,
                           start_new_session=True) as p:
@@ -102,7 +105,7 @@ def run(cmd,cwd,timeout,env=None,capture=False):
                 os.killpg(p.pid,signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            p.communicate()
+            p.wait(timeout=5)
             raise
         if p.returncode:
             raise subprocess.CalledProcessError(p.returncode,cmd)
@@ -161,16 +164,17 @@ def render(project,spec,output,trusted=False,timeout=300):
         raise FileExistsError(output)
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         raise FileNotFoundError("FFmpeg and ffprobe are needed for verification.")
-    env={k:os.environ[k] for k in SAFE_ENV if k in os.environ}
-    env.update(CI="1",DO_NOT_TRACK="1")
     start=time.monotonic()
     with TemporaryDirectory(dir=parent) as temp:
         stage=Path(temp)/"render.mp4"
         cmd=command(project,spec,stage)
-        run(cmd,project,timeout,env)
+        run(cmd,project,timeout)
         if stage.is_symlink() or not stage.is_file() or stage.stat().st_size==0:
             raise ValueError("Renderer did not produce a regular MP4.")
+        before=revision(stage)
         report=inspect(stage,spec)
+        if stage.is_symlink() or revision(stage)!=before:
+            raise ValueError("Output changed during inspection.")
         os.link(stage,output)
     report.update(engine=spec["engine"],elapsed_s=round(time.monotonic()-start,3),
                   scope="Technical checks only; inspect content and audio sync independently.")

@@ -34,7 +34,7 @@ class ReviewTests(unittest.TestCase):
                     for i,n in enumerate(indices)]
             fonts = ["/usr/share/fonts/truetype/dejavu/DejaVu"+f+".ttf" for f in ("Sans","Serif")]
             with patch("font_review.frames", wraps=measure.frames) as batch:
-                loaded, _ = font_review.load_samples(dict(samples=rows, fonts=fonts), d)
+                loaded, _ = font_review.load_samples(dict(samples=rows, fonts=fonts), d, [Path(fonts[0]).parent])
                 batch.assert_called_once()
             for (row, image), n in zip(loaded, indices):
                 self.assertEqual(row["frame"], n)

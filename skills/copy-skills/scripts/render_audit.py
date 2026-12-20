@@ -11,7 +11,7 @@ from pathlib import Path
 import subprocess
 
 from finish import decode_check, streams, local, input_args
-from media_contract import MAX_SECONDS, PROBE_LIMIT, checked_stream, dimensions, rate, timeline
+from media_contract import manifest_path, revision, MAX_SECONDS, PROBE_LIMIT, checked_stream, dimensions, rate, timeline
 
 TIMEOUT = 180
 
@@ -133,7 +133,7 @@ def audit(path,spec,peak=True):
             "scope":"Frame grid, stream timing, dimensions, decode and optional peak only; not scene identity, smoothness or cue sync."}
 
 
-def parts(manifest,directory):
+def parts(manifest,directory,allow_roots=()):
     if not isinstance(manifest,dict) or set(manifest)!={"plan","revision","parts"}:
         raise ValueError("Supply plan, revision and parts.")
     spec=manifest["plan"]
@@ -147,6 +147,8 @@ def parts(manifest,directory):
     cursor=0
     ids=set()
     files=set()
+    paths=[]
+    identities=set()
     for p in entries:
         if (not isinstance(p,dict) or set(p)!={"id","path","start","end","exit_code","revision"}
                 or not isinstance(p["id"],str) or not p["id"] or p["id"] in ids
@@ -155,7 +157,13 @@ def parts(manifest,directory):
                 or not cursor==p["start"]<p["end"]<=spec["frames"]
                 or p["exit_code"] is not None and type(p["exit_code"]) is not int):
             raise ValueError("Parts must have unique IDs, ordered contiguous half-open frame ranges and recorded process status.")
-        path=(directory/p["path"]).resolve()
+        path=manifest_path(directory,p["path"],allow_roots)
+        paths.append(path)
+        if path.is_file():
+            identity=revision(path)[:2]
+            if identity[1] and identity in identities:
+                raise ValueError("Do not reuse a part file for multiple ranges.")
+            identities.add(identity)
         if path in files:
             raise ValueError("Do not reuse a part path for multiple ranges.")
         files.add(path)
@@ -165,7 +173,8 @@ def parts(manifest,directory):
         raise ValueError("Parts must cover the entire target frame range exactly once.")
     results=[]
     signature=None
-    for p in entries:
+    verified=[]
+    for p,path in zip(entries,paths):
         result={k:p[k] for k in ("id","start","end")}
         if p["exit_code"]!=0 or p["revision"]!=rev:
             result.update(status="fail",issues=["failed_or_unconfirmed_process_or_revision"])
@@ -173,8 +182,10 @@ def parts(manifest,directory):
             try:
                 part_spec={k:spec[k] for k in ("width","height","fps")}
                 part_spec.update(frames=p["end"]-p["start"],audio="absent")
-                result.update(audit(directory/p["path"],part_spec,peak=False))
+                before=revision(path)
+                result.update(audit(path,part_spec,peak=False))
                 if result["status"]=="technical_checks_passed":
+                    verified.append((p,path,before,result))
                     if signature is None:
                         signature=result["stream_signature"]
                     elif signature!=result["stream_signature"]:
@@ -183,6 +194,15 @@ def parts(manifest,directory):
             except (OSError,ValueError,KeyError,TypeError,IndexError,subprocess.SubprocessError) as exc:
                 result.update(status="fail",issues=[type(exc).__name__+": "+str(exc)])
         results.append(result)
+    # The first part may be replaced while later parts are still decoding.
+    for p,path,before,result in verified:
+        try:
+            unchanged = (directory/p["path"]).resolve(strict=True)==path and revision(path)==before
+        except (OSError,RuntimeError):
+            unchanged = False
+        if not unchanged:
+            result["status"]="fail"
+            result.setdefault("issues",[]).append("part_changed_during_batch")
     retry=[{"id":p["id"],"start":p["start"],"end":p["end"]} for p in results
            if p["status"]!="technical_checks_passed"]
     return {"status":"fail" if retry else "parts_technical_checks_passed",
@@ -200,11 +220,12 @@ if __name__=="__main__":
     chunks=sub.add_parser("parts")
     chunks.add_argument("manifest",type=Path)
     chunks.add_argument("report",type=Path)
+    chunks.add_argument("--allow-root",type=Path,action="append",default=[])
     a=parser.parse_args()
     if a.mode=="final":
         result=audit(a.video,json.loads(a.plan.read_text(encoding="utf-8-sig")))
     else:
-        result=parts(json.loads(a.manifest.read_text(encoding="utf-8-sig")),a.manifest.resolve().parent)
+        result=parts(json.loads(a.manifest.read_text(encoding="utf-8-sig")),a.manifest.resolve().parent,a.allow_root)
     with a.report.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2,allow_nan=False)
         f.write("\n")
