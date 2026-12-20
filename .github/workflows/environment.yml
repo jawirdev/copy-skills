@@ -1,0 +1,72 @@
+name: Synthetic media environment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/environment.yml'
+      - 'evals/environment/**'
+      - 'skills/copy-skills/scripts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  video:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install image wheel and verify constraints
+        run: |
+          python -m pip install --only-binary=:all: --force-reinstall --require-hashes -r evals/environment/pillow.txt
+          python -m pip check
+      - name: Verify Gyan essentials archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'ffmpeg.zip'
+          Invoke-WebRequest -Uri 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' -OutFile $archive -TimeoutSec 180
+          $digest = (Get-FileHash $archive -Algorithm SHA256).Hash
+          if ($digest -ne 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd') { throw 'Unexpected archive digest' }
+          Write-Output "Verified ZIP $digest"
+          Expand-Archive $archive -DestinationPath $env:RUNNER_TEMP/gyan
+          $bin = Join-Path $env:RUNNER_TEMP 'gyan/ffmpeg-9.1-essentials_build/bin'
+          if (!(Test-Path "$bin/ffprobe.exe")) { throw 'Missing probe' }
+          Add-Content $env:GITHUB_PATH $bin
+      - name: Verify Homebrew bottle and linked libraries
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          brew fetch --force-bottle ffmpeg
+          archive="$(brew --cache --force-bottle ffmpeg)"
+          echo "8e3f538a39ef822eb3e9c916bbb6765084a953eb7f2bdc21381a21de8bd3eef2  $archive" | shasum -a 256 --check
+          if brew list --versions ffmpeg >/dev/null; then
+            brew reinstall --force-bottle ffmpeg
+          else
+            brew install --force-bottle ffmpeg
+          fi
+          brew linkage --test ffmpeg
+          brew list --versions ffmpeg x264
+          bin="$(brew --prefix ffmpeg)/bin"
+          otool -L "$bin/ffmpeg"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Verify source and build a restricted test toolchain
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx264-dev nasm fonts-dejavu-core
+          dpkg-query -W libx264-dev nasm
+          bash evals/environment/restricted-build.sh
+      - name: Test native video on synthetic inputs
+        run: python -B evals/environment/video.py
