@@ -22,7 +22,7 @@ Use [asset-design.md](asset-design.md) to decide which supplied components to ke
 
 Use [generalization.md](generalization.md) when a new technique or genre falls outside the examples. Learn the observable mechanism from this project's evidence, then select tools by requirements. Existing cards are optional starting points, never an exhaustive library or a reason to reject unfamiliar styles.
 
-For each significant technique, identify the observed behavior and evidence, likely function and confidence, dependencies and importance to the brief. Decide: preserve, adapt, replace, omit or add. Prefer the least complex change that satisfies the intended function. A change should have a concrete purpose, not novelty for its own sake.
+For each significant technique, identify the observed behavior and evidence, likely function and confidence, dependencies and importance to the brief. Decide: preserve, adapt, replace, omit or add. Prefer the least complex change that satisfies the intended function. Consult [techniques](techniques.md) for alternatives when camera direction, layer lifecycles, transitions or rapid text create problems; retain meaningful stillness and intentional cuts. A change should have a concrete purpose, not novelty for its own sake.
 
 | Situation | Possible target solution (verify before use) |
 | --- | --- |
@@ -32,6 +32,7 @@ For each significant technique, identify the observed behavior and evidence, lik
 | Longer or different-language copy | Rewrap, use suitable type coverage, adjust type scale and allocate enough readable hold. Do not omit required wording. |
 | Different soundtrack | Identify new audible anchors, revise the cut and cue timing; keep the relationship only when it fits. Never infer beats from loudness alone. |
 | Still instead of moving footage | Use restrained camera-like motion, layering or holds if suitable; do not claim actual subject movement or fabricate depth. |
+| Rapid swaps between related visual beats | Compare a shared spatial composition and continuous camera path with cuts; reserve readable holds and use separate text/local motion. See [motion quality](motion-quality.md). |
 | Weak source quality | Avoid enlarging artifacts; use consistent treatment, framing or fewer demanding effects. |
 | Unsupported effect | Choose a feasible technique with the same perceptual function, or use a capable editor. Explain a material loss; do not claim exact reproduction. |
 

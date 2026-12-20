@@ -4,7 +4,7 @@
 
 Copy Skills is a portable AI skill for studying a reference video and adapting its editing style to new material. It combines a [review protocol](skills/copy-skills/references/analysis.md), a [reusable profile](skills/copy-skills/references/example.json) and a [transfer guide](skills/copy-skills/references/transfer.md).
 
-**0.16.2 development (targeted instruction-only extension).** The 0.16.1 security and blind-test hold remains. Review [security findings and upgrade limits](evals/technical-security.md). See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
+**0.16.3 development (targeted instruction-only extension).** The 0.16.1 security and blind-test hold remains. Review [security findings and upgrade limits](evals/technical-security.md). See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
 
 ## Quick start — no master prompt required
 
@@ -19,6 +19,8 @@ See the [compatibility matrix and clean-room tests](evals/compatibility.md) for 
 See the [performance evaluation](evals/performance.md) for measured timing, peak memory, temporary storage and output comparisons. Follow the [render guide](skills/copy-skills/references/render-reliability.md) for preview, parallelism and selective recovery.
 
 For new visual assets, Copy Skills can consult [optional visual companions](skills/copy-skills/references/visual-companions.md) for art direction, image generation, static design or UI. It adapts to the requested aesthetic rather than imposing a house style. No companion installation is required; no automatic external service or hook activation. [Visual evaluation plan](evals/visual-companions.md).
+
+For closely related shots, [motion guidance](skills/copy-skills/references/motion-quality.md) now describes optional continuous virtual-camera compositions, composed layer poses and readable lyric hand-offs. Choose cuts when the intended style benefits; this is guidance, not a new camera engine.
 
 ## Install (optional)
 

@@ -6,7 +6,7 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 [English guide](README.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
 
-**Versi pengembangan 0.16.2 (penambahan instruksi terbatas).** Penahanan distribusi dan blind test v0.16.1 tetap berlaku. Baca [audit keamanan dan batas pembaruan](evals/technical-security.md). Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
+**Versi pengembangan 0.16.3 (penambahan instruksi terbatas).** Penahanan distribusi dan blind test v0.16.1 tetap berlaku. Baca [audit keamanan dan batas pembaruan](evals/technical-security.md). Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
 
 ## Mulai tanpa ribet
 
@@ -21,6 +21,8 @@ Buka [matriks kompatibilitas dan hasil pengujian](evals/compatibility.md) untuk 
 Lihat [hasil pengukuran performa](evals/performance.md) untuk waktu, RAM, penyimpanan sementara dan perbandingan hasil. [Panduan render](skills/copy-skills/references/render-reliability.md) menjelaskan pratinjau, jumlah worker dan pemulihan bagian yang gagal.
 
 Untuk aset visual baru, Copy Skills dapat memilih [skill pendamping opsional](skills/copy-skills/references/visual-companions.md) untuk art direction, generasi gambar, desain statis atau UI. Gaya mengikuti brief dan referensi, bukan satu estetika tetap. Tidak wajib memasang skill lain dan tidak otomatis mengaktifkan layanan eksternal atau hook. [Rencana evaluasi visual](evals/visual-companions.md).
+
+Untuk adegan yang saling berkaitan, [panduan motion](skills/copy-skills/references/motion-quality.md) menambahkan pilihan komposisi ruang bersama, kamera virtual yang berkelanjutan, transformasi layer dan keterbacaan lirik. Tetap gunakan cut jika sesuai karakter editing; ini panduan, bukan mesin kamera baru.
 
 ## Instalasi (opsional)
 

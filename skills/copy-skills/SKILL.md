@@ -5,7 +5,7 @@ license: MIT
 compatibility: Media access is needed for evidence-based review. Use Python 3.11+ for media. Offline standard-library planning remains compatible with Python 3.9+. Media tasks may need FFmpeg, ffprobe or Python packages. Check host capabilities.
 metadata:
   author: jawirdev
-  version: "0.16.2"
+  version: "0.16.3"
 ---
 
 # Copy Skills
@@ -50,7 +50,7 @@ For profile exchange follow [transfer](references/transfer.md) and the [v1 examp
 
 For style transfer use [adaptation](references/adaptation.md). Default to adaptive. Use faithful or creative mode when requested and never switch silently. Preserve required content, identity, facts, readability and consent. Use [asset design](references/asset-design.md) to preserve, refine or rebuild authorized elements. Never silently regenerate originals. Improvise around the brief and document significant substitutions. When new visual assets or a substantial redesign are needed, follow [visual companions](references/visual-companions.md) to derive the requested aesthetic and select only relevant, available, authorized companion guidance. Never impose a house style; review actual assets before animation. Skip optional companions for adequate existing assets or analysis-only work.
 
-For unchanged shot structure, project a compatible profile with scripts/retime.py. For a new structure allocate holds with scripts/fit_holds.py or design a fresh timeline. Re-anchor overlays and sounds separately. Resolve gaps, overlaps, fixed durations, reading time and crop. Freeze dimensions, frame count, exact FPS, audio expectations and asset revisions before encoding.
+For unchanged shot structure, project a compatible profile with scripts/retime.py. For a new structure allocate holds with scripts/fit_holds.py or design a fresh timeline. For related beats with disruptive asset swaps, consider a shared scene with continuous camera movement before defaulting to transitions. See [motion quality](references/motion-quality.md) for shot strategy, camera rigs and readable hand-offs. Choose cuts instead when the brief or reference benefits. Select multi-axis camera paths, optional depth and deliberate asset entrance/hold/exit using the [technique library](references/techniques.md); choose a coherent subset that serves the observed style, not a stack of presets. Re-anchor overlays and sounds separately. Resolve gaps, overlaps, fixed durations, reading time and crop. Freeze dimensions, frame count, exact FPS, audio expectations and asset revisions before encoding.
 
 | Need | Choose |
 | --- | --- |
