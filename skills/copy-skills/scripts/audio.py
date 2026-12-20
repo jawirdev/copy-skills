@@ -58,7 +58,7 @@ def measure(source):
     data = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "a:0",
         "-show_entries", "stream=index,start_time,channels,sample_rate:format=start_time",
-        "-of", "json", str(source)]))
+        "-of", "json", str(source)], timeout=180))
     if not data.get("streams"):
         return {"audio_status": "absent", "measurements": None}
     stream = data["streams"][0]
@@ -67,9 +67,9 @@ def measure(source):
     cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror",
            "-protocol_whitelist", "file", "-i", str(source), "-map", f"0:{stream['index']}",
            "-vn", "-sn", "-dn", "-af",
-           "asetpts=PTS-STARTPTS,ebur128=peak=true,silencedetect=noise=-38dB:d=0.35",
+           "asetpts=PTS-STARTPTS,ebur128=peak=true:framelog=verbose,silencedetect=noise=-38dB:d=0.35",
            "-f", "null", "-"]
-    log = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", check=True).stderr
+    log = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", check=True, timeout=1800).stderr
     intervals, pending = parse_silences(log)
     return {"audio_status": "measured", "stream_index": stream["index"],
             "time_origin": "first_decoded_audio_pts",
@@ -86,16 +86,30 @@ def onsets(scan_dir, rise_db=8, min_gap_ms=80):
     """Find RMS rises in existing 10 ms scan windows, not spectral onsets."""
     scan_dir = Path(scan_dir)
     meta = json.loads((scan_dir / "scan.json").read_text(encoding="utf-8-sig"))
-    if meta.get("audio_index") is None:
+    if not isinstance(meta, dict) or "audio_index" not in meta:
+        raise ValueError("Missing scan audio metadata.")
+    index = meta["audio_index"]
+    expected = meta.get("audio_windows")
+    if "audio_windows" in meta and (type(expected) is not int or expected < 0):
+        raise ValueError("Invalid window count.")
+    if index is None:
+        if expected or (scan_dir / "audio.csv").exists():
+            raise ValueError("Conflicting audio evidence.")
         return {"audio_status": "absent", "candidates": []}
+    if type(index) is not int or index < 0:
+        raise ValueError("Invalid audio stream index.")
     if not math.isfinite(rise_db) or rise_db <= 0 or type(min_gap_ms) is not int or min_gap_ms < 10:
         raise ValueError("Use a positive finite rise and gap of at least 10 ms.")
-    if meta.get("origin_us") is None:
+    if type(meta.get("origin_us")) is not int:
         raise ValueError("Scan has no shared container origin; establish timing first.")
     candidates, previous, last_time = [], None, None
+    count = 0
     with (scan_dir / "audio.csv").open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            t = number(row["time_ms"])
+            count += 1
+            if row.get("rms_dbfs") is None:
+                raise ValueError("Incomplete audio window.")
+            t = number(row.get("time_ms"))
             if t is None or (last_time is not None and t <= last_time):
                 raise ValueError("Missing or unordered audio timestamps.")
             level = number(row["rms_dbfs"])
@@ -108,6 +122,8 @@ def onsets(scan_dir, rise_db=8, min_gap_ms=80):
                     and (not candidates or t-candidates[-1]["time_ms"] >= min_gap_ms)):
                 candidates.append({"time_ms": t, "rise_db": round(level-previous, 3)})
             previous, last_time = level, t
+    if not count or (expected is not None and count != expected):
+        raise ValueError("Audio windows do not match the scan. Rescan the source.")
     return {"audio_status": "candidate_only", "time_origin": "scan_container_start",
             "rise_db": rise_db, "min_gap_ms": min_gap_ms, "candidates": candidates,
             "warning": "RMS rises are review cues, not beats, instruments or identified SFX. "

@@ -4,6 +4,7 @@ Rank only available local fonts. No font identification guarantee, OCR,
 downloads, automatic missing-glyph detection or complex shaping claims.
 """
 import argparse
+from media_contract import manifest_path
 import json
 from pathlib import Path
 import statistics
@@ -16,14 +17,14 @@ MAX_FONTS=16
 MAX_SAMPLES=6
 
 
-def load_samples(spec, directory):
+def load_samples(spec, directory, allow_roots=()):
     if not isinstance(spec,dict) or set(spec)!={"samples","fonts"}:
         raise ValueError("Supply samples and candidate fonts.")
     if not isinstance(spec["fonts"],list) or not 2<=len(spec["fonts"])<=MAX_FONTS:
         raise ValueError("Supply 2–16 local candidate font files.")
     if any(not isinstance(p,str) or not p for p in spec["fonts"]):
         raise ValueError("Font paths must be nonempty strings.")
-    fonts=[(directory/p).resolve(strict=True) for p in spec["fonts"]]
+    fonts=[manifest_path(directory,p,allow_roots) for p in spec["fonts"]]
     if len(set(fonts))!=len(fonts) or any(not p.is_file() or p.suffix.lower() not in (".ttf",".otf") for p in fonts):
         raise ValueError("Use distinct local static TTF/OTF files.")
     rows=spec["samples"]
@@ -46,7 +47,7 @@ def load_samples(spec, directory):
                 or type(s.get("deskew",0)) not in (int,float) or not -45<=s.get("deskew",0)<=45):
             raise ValueError("Invalid sample ID, text, crop, polarity, threshold or deskew.")
         seen.add(s["id"])
-        p=(directory/s["path"]).resolve(strict=True)
+        p=manifest_path(directory,s["path"],allow_roots)
         if not p.is_file():
             raise ValueError("Sample must be a local file.")
         if "frame" in s:
@@ -131,9 +132,10 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("manifest",type=Path)
     p.add_argument("report",type=Path)
+    p.add_argument("--allow-root",type=Path,action="append",default=[])
     a=p.parse_args()
     spec=json.loads(a.manifest.read_text(encoding="utf-8-sig"))
-    samples,fonts=load_samples(spec,a.manifest.resolve().parent)
+    samples,fonts=load_samples(spec,a.manifest.resolve().parent,a.allow_root)
     result=review(samples,fonts)
     with a.report.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2,allow_nan=False)

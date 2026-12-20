@@ -59,10 +59,10 @@ class VisualUpgradeTests(unittest.TestCase):
                 p=d/(word+".png")
                 im.save(p)
                 s.append(dict(entry,path=p.name))
-            loaded,fonts=load_samples({"samples":s,"fonts":[str(real),str(other)]},d)
+            loaded,fonts=load_samples({"samples":s,"fonts":[str(real),str(other)]},d,[real.parent,other.parent])
             self.assertEqual(review(loaded,fonts)["ranking"][0]["font"],str(real))
             with self.assertRaises(ValueError):
-                load_samples({"samples":s,"fonts":[str(real),str(real)]},d)
+                load_samples({"samples":s,"fonts":[str(real),str(real)]},d,[real.parent,other.parent])
 
     def test_erosion_matches_reference(self):
         # Independent brute-force square neighborhood, including image edges.

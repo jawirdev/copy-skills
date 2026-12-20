@@ -1,5 +1,6 @@
 """Write timed review cues for a local video. Requires ffmpeg and ffprobe."""
 import argparse
+from media_contract import watch_pipes
 import csv
 import json
 import re
@@ -13,10 +14,12 @@ def blocks(source, stream, filters):
            "-protocol_whitelist", "file", "-i", str(source), "-map", f"0:{stream}",
            "-sn", "-dn", "-af" if filters.startswith("a") else "-vf",
            filters + "=mode=print:file=-", "-f", "null", "-"]
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as process:
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as process, \
+            watch_pipes((process,), 180) as progress:
         frame = {}
         for line in process.stdout:
             if line.startswith("frame:"):
+                progress()
                 if frame:
                     yield frame
                 match = re.search(r"pts:\s*(-?\d+)", line)
@@ -40,7 +43,7 @@ def scan(source, out):
               "stream_disposition=attached_pic:stream_side_data=rotation")
     info = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-show_entries",
-        fields, "-of", "json", str(source)]))
+        fields, "-of", "json", str(source)], timeout=180))
     streams = info["streams"]
     video = next((s for s in streams if s["codec_type"] == "video" and
                   not s.get("disposition", {}).get("attached_pic")), None)

@@ -1,8 +1,6 @@
 """Composite animated text and image layers on a constant-rate SDR video."""
 import argparse
-from contextlib import contextmanager
-import threading
-import time
+from media_contract import watch_pipes as _watch_pipes
 import json
 import math
 import os
@@ -213,42 +211,6 @@ def composite(layers, prepared, w, h):
         return buf if base is None else base.convert("RGB").tobytes()
 
     return draw
-
-
-@contextmanager
-def _watch_pipes(processes, seconds):
-    """Interrupt blocked decoder reads or encoder writes. One timer per render."""
-    done = threading.Event()
-    deadline = time.monotonic() + seconds
-    expired = False
-
-    def progress():
-        nonlocal deadline
-        deadline = time.monotonic() + seconds
-
-    def stop():
-        for proc in processes:
-            if proc.poll() is None:
-                proc.kill()
-
-    def watch():
-        nonlocal expired
-        while not done.wait(max(0, deadline - time.monotonic())):
-            if time.monotonic() >= deadline:
-                expired = True
-                stop()
-                return
-
-    thread = threading.Thread(target=watch, daemon=True)
-    thread.start()
-    try:
-        yield progress
-    finally:
-        done.set()
-        thread.join()
-        stop()
-        if expired:
-            raise TimeoutError("Layer pipeline stalled. Inspect resources or raise --stall-seconds.")
 
 
 def video_info(path, timeout=180):

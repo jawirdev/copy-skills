@@ -2,6 +2,9 @@
 from fractions import Fraction
 from pathlib import Path
 import re
+from contextlib import contextmanager
+import threading
+import time
 
 MAX_FRAMES = 36000
 MAX_SECONDS = 600
@@ -60,3 +63,61 @@ def bind(values):
             raise ValueError("Use unique ID=PATH asset bindings.")
         bindings[key] = Path(value)
     return bindings
+
+
+def manifest_path(directory, name, allow_roots=()):
+    """Constrain data-selected paths to the local workspace and trusted CLI roots."""
+    base = Path(directory).resolve(strict=True)
+    relative = Path(name)
+    if (not name or chr(0) in name or name.startswith(("//", "\\")) or
+            (relative.drive and not relative.is_absolute()) or ":" in name[len(relative.drive):]):
+        raise ValueError("Use a local filesystem path.")
+    path = (base / relative).resolve()
+    if path.is_relative_to(base):
+        return path
+    for root in allow_roots:
+        root = Path(root).resolve(strict=True)
+        if root.is_dir() and path.is_relative_to(root):
+            return path
+    raise ValueError("Path outside manifest directory. Use a reviewed --allow-root.")
+
+
+def revision(source):
+    st = source.stat()
+    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+
+@contextmanager
+def watch_pipes(processes, seconds):
+    """Interrupt blocked decoder reads or encoder writes. One timer per render."""
+    done = threading.Event()
+    deadline = time.monotonic() + seconds
+    expired = False
+
+    def progress():
+        nonlocal deadline
+        deadline = time.monotonic() + seconds
+
+    def stop():
+        for proc in processes:
+            if proc.poll() is None:
+                proc.kill()
+
+    def watch():
+        nonlocal expired
+        while not done.wait(max(0, deadline - time.monotonic())):
+            if time.monotonic() >= deadline:
+                expired = True
+                stop()
+                return
+
+    thread = threading.Thread(target=watch, daemon=True)
+    thread.start()
+    try:
+        yield progress
+    finally:
+        done.set()
+        thread.join()
+        stop()
+        if expired:
+            raise TimeoutError("Media pipeline stalled. Check input and resources.")

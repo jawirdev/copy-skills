@@ -23,7 +23,7 @@ def detect_cuts(path, threshold):
            "-protocol_whitelist", "file", "-i", str(source), "-map", "0:V:0",
            "-vf", f"setpts=PTS-STARTPTS,select='gt(scene,{threshold})',showinfo",
            "-an", "-sn", "-dn", "-fps_mode", "passthrough", "-f", "null", "-"]
-    result = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", check=True)
+    result = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", check=True, timeout=1800)
     times = []
     for line in result.stderr.splitlines():
         if "Parsed_showinfo" not in line:

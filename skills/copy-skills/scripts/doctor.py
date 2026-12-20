@@ -27,7 +27,8 @@ def inventory():
     detected.update(k for k, v in modules.items() if v == "discoverable")
     return {
         "python": {"version": ".".join(map(str, sys.version_info[:3])),
-                   "meets_minimum": sys.version_info >= (3, 9)},
+                   "meets_minimum": sys.version_info >= (3, 9),
+                   "meets_media_minimum": sys.version_info >= (3, 11)},
         "executables_on_path": tools,
         "optional_python_modules": modules,
         "missing_for": {task: [k for k in deps if k not in detected]
