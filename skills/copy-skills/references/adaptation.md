@@ -40,6 +40,8 @@ Use a compact decision log for significant departures, not every ordinary edit: 
 
 ## 3. Rebuild timing when necessary
 
+Before allocating shot durations, separate audio/text cues from visual scene boundaries using [independent visual pacing](pacing-review.md#independent-visual-pacing-for-speech-lyrics-and-dense-audio). For fast narration or lyrics, hold a related subject across multiple text cues and reframe or animate locally only when needed. For longer holds, reassess whether a meaningful visual change benefits the brief. A cut, a camera move and a text change are separate creative decisions. Preserve required audio and words; never let a timing helper force the number of visual scenes.
+
 Use retime.py if the same shot structure works. Otherwise choose a new sequence of target shots, preferred durations and minimum holds based on reading, content and usable material. The optional standard-library helper below distributes the remaining time in proportion to preferred duration above each minimum (equally if all preferences equal their minima). It never removes or duplicates a shot, and fails if minimum durations exceed the target. It does not assess reading speed, choose shots, decide a crop, or generate audio/overlay timing.
 
 Copy [adaptive-shots.json](adaptive-shots.json) to a private work file and replace the fictional durations. From this skill directory:

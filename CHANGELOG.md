@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development 0.16.4 separates visual scene, audio, text, camera and asset timelines for adaptive pacing. Preserve source audio and required text, budget useful readable/recognizable holds, prefer a stable scene or motivated reframing when rapid cue-driven swaps overload the viewer, and retain intentional fast cuts where appropriate. Adds a fictional many-to-one cue example and planned comparative review. No runtime, dependency or profile-schema changes. User-reported feedback motivates this guidance; effectiveness remains unverified and existing release/distribution holds remain.
+
 - Development 0.16.3 extends adaptive motion guidance with optional shared-world compositions, camera/null-equivalent transforms, coordinated pan/zoom, lyric readability during fast phrases and preflight comparison against cuts. Add an open-ended editing vocabulary covering basic transforms, multi-axis and 2.5D/3D camera options, layer entrances/holds/exits, shot transitions, typography, timing and sound; keep existing executable cards unchanged and choose techniques by style and function. No runtime renderer or dependency changes. User-reported feedback motivates the change; actual motion improvement remains unverified. Previous security/distribution and blind-test hold remains.
 
 - Development 0.16.2 adds optional, revision-linked visual companion guidance and an open-ended, brief-driven asset review workflow. No new runtime dependencies or renderer changes. The 0.16.1 security and blind-test hold remains in force; [visual evaluation](evals/visual-companions.md) is planned, not measured.
