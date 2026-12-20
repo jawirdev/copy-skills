@@ -33,6 +33,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+          dpkg-query -W ffmpeg libavcodec60 libavformat60
+          sha256sum /usr/bin/ffmpeg /usr/bin/ffprobe
+          ffmpeg -version
       - name: Install explicit test dependencies
         working-directory: evals/engine-smoke/${{ matrix.engine }}
         env:
@@ -41,6 +44,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=high
           "./node_modules/.bin/$ENGINE" browser ensure
+          find node_modules "$HOME/.cache/hyperframes" -type f \( -name chrome-headless-shell -o -name headless_shell -o -name ffmpeg -o -name ffprobe \) -exec sha256sum {} + 2>/dev/null || true
       - name: Render and inspect actual fixture
         env:
           ENGINE: ${{ matrix.engine }}
