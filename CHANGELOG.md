@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development 0.16.3 extends adaptive motion guidance with optional shared-world compositions, camera/null-equivalent transforms, coordinated pan/zoom, lyric readability during fast phrases and preflight comparison against cuts. No runtime renderer or dependency changes. User-reported feedback motivates the change; actual motion improvement remains unverified. Previous security/distribution and blind-test hold remains.
+
 - Development 0.16.2 adds optional, revision-linked visual companion guidance and an open-ended, brief-driven asset review workflow. No new runtime dependencies or renderer changes. The 0.16.1 security and blind-test hold remains in force; [visual evaluation](evals/visual-companions.md) is planned, not measured.
 
 - Development 0.16.1 keeps the freeze. Reject incomplete scan evidence, restrict manifest-selected paths, detect changes during verification, bound stalled subprocesses and recognize numeric release candidates offline. Use Python 3.11+ for media, Pillow 13+ and the updated dependency files. Keep profile v1. See [audit, migration and residual risks](evals/technical-security.md).

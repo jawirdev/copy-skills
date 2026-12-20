@@ -32,6 +32,7 @@ For each significant technique, identify the observed behavior and evidence, lik
 | Longer or different-language copy | Rewrap, use suitable type coverage, adjust type scale and allocate enough readable hold. Do not omit required wording. |
 | Different soundtrack | Identify new audible anchors, revise the cut and cue timing; keep the relationship only when it fits. Never infer beats from loudness alone. |
 | Still instead of moving footage | Use restrained camera-like motion, layering or holds if suitable; do not claim actual subject movement or fabricate depth. |
+| Rapid swaps between related visual beats | Compare a shared spatial composition and continuous camera path with cuts; reserve readable holds and use separate text/local motion. See [motion quality](motion-quality.md). |
 | Weak source quality | Avoid enlarging artifacts; use consistent treatment, framing or fewer demanding effects. |
 | Unsupported effect | Choose a feasible technique with the same perceptual function, or use a capable editor. Explain a material loss; do not claim exact reproduction. |
 
