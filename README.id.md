@@ -6,7 +6,7 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 [English guide](README.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
 
-**Versi 0.16.1 dalam feature freeze.** Baca [audit keamanan dan batas pembaruan](evals/technical-security.md). Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
+**Versi pengembangan 0.16.2 (penambahan instruksi terbatas).** Penahanan distribusi dan blind test v0.16.1 tetap berlaku. Baca [audit keamanan dan batas pembaruan](evals/technical-security.md). Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
 
 ## Mulai tanpa ribet
 
@@ -19,6 +19,8 @@ Skill tidak membutuhkan riwayat chat pembuatnya. AI memeriksa akses media dan al
 Buka [matriks kompatibilitas dan hasil pengujian](evals/compatibility.md) untuk lokasi instalasi, batas tiap platform dan pilihan saat alat tidak tersedia. Contoh singkat, “Ikuti gerakan A, gunakan musik B dan pakai fotoku untuk visualnya.” Tanpa bahan, coba “Buat judul tiga detik dari bentuk sederhana.”
 
 Lihat [hasil pengukuran performa](evals/performance.md) untuk waktu, RAM, penyimpanan sementara dan perbandingan hasil. [Panduan render](skills/copy-skills/references/render-reliability.md) menjelaskan pratinjau, jumlah worker dan pemulihan bagian yang gagal.
+
+Untuk aset visual baru, Copy Skills dapat memilih [skill pendamping opsional](skills/copy-skills/references/visual-companions.md) untuk art direction, generasi gambar, desain statis atau UI. Gaya mengikuti brief dan referensi, bukan satu estetika tetap. Tidak wajib memasang skill lain dan tidak otomatis mengaktifkan layanan eksternal atau hook. [Rencana evaluasi visual](evals/visual-companions.md).
 
 ## Instalasi (opsional)
 

@@ -20,6 +20,8 @@ Inspect legibility, resolution, silhouette, proportions, margins, hierarchy, col
 
 Build a short proof or side-by-side at target size when feasible. Compare content accuracy, identity, readability, visual quality, reference compatibility and animation behavior. Revert a redesign that is worse. Preserve source files, use new output paths, and briefly log material asset decisions, provenance and actual modifications. No external asset generation or upload unless permitted. If reconstruction is infeasible, use the best supported original presentation.
 
+For new visual assets or material visual redesign, see [visual companions](visual-companions.md) for brief-specific direction, optional external guidance and asset quality review. Preserve any requested aesthetic rather than imposing a preferred style.
+
 ## Implementation
 
 For simple 2D cards, circles, polygons, gradients, labels and highlights, use [visual-effects.md](visual-effects.md) and layers.py. For complex SVG, UI, 3D or other designs, use a suitable installed editor/renderer with actual capability and appropriate asset rights. Generated design layers are not a requirement; avoid adding decorative effects to minimalist footage.
