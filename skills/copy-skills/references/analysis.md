@@ -2,6 +2,12 @@
 
 ## Read the scan
 
+~~~sh
+python3 scripts/scan.py reference.mp4 review-v01
+~~~
+
+Use a fresh private directory. Discard incomplete results on any error or missing, invalid or inconsistent scan.json. Only use tables after the process succeeds.
+
 - Use scan.json as the completion marker. Check selected track indices, duration, rotation, display aspect, frame count, sampling rate and channel layout. The helper reads the first non-cover video and first audio stream. Check other tracks separately if relevant. An absent audio.csv means no audio stream was selected. An empty audio table means no windows were decoded.
 - Use frame zero as the first displayed frame. Use presentation timestamps for variable frame rates. time_ms uses the same container start for both tracks. If missing, check pts_us and establish a shared origin before reporting offsets. Do not zero each stream separately. Timestamp units do not guarantee equivalent accuracy.
 - Read frames.csv as differences between successive 160×90 YUV thumbnails. Inspect both high and low changes. Flashes, cuts, pans and exposure shifts can all spike. Tiny text can vanish at this resolution. Use the original for typography, color and position.
@@ -9,7 +15,7 @@
 - For example, to inspect frames 20 through 30 inclusive on video stream index 0, run this command in a new work folder with the correct source path and stream index. Number output from 20. Compare timestamps to the table.
 
 ~~~sh
-ffmpeg -n -i reference.mp4 -map 0:0 -vf "select='between(n,20,30)'" -fps_mode passthrough -start_number 20 frame-%06d.png
+ffmpeg -nostdin -n -protocol_whitelist file -i reference.mp4 -map 0:0 -vf "select='between(n,20,30)'" -fps_mode passthrough -start_number 20 frame-%06d.png
 ~~~
 
 ## Record what changes

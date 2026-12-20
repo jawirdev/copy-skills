@@ -11,10 +11,10 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from audio import parse_levels
+from media_contract import MAX_MS, bind
 
 RATE = 48000
 MAX_CUES = 32
-MAX_MS = 600000
 FF = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n"]
 
 
@@ -220,7 +220,7 @@ def mix(base, plan, assets, output):
     base, output = local(base), Path(output).absolute()
     if output.suffix.lower() != ".mp4" or base.suffix.lower() != ".mp4":
         raise ValueError("Use a prepared MP4 base and MP4 output.")
-    if output.exists():
+    if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     total, cues = validate(plan)
     videos, audios = streams(base)
@@ -286,16 +286,6 @@ def mix(base, plan, assets, output):
         os.link(tmp, output)
         report["decoded_video_unchanged"] = True
         return report
-
-
-def bind(values):
-    bindings = {}
-    for item in values:
-        key, sep, value = item.partition("=")
-        if not sep or not key or not value or key in bindings:
-            raise ValueError("Use unique ID=PATH asset bindings.")
-        bindings[key] = Path(value)
-    return bindings
 
 
 if __name__ == "__main__":

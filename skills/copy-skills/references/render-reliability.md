@@ -1,8 +1,14 @@
 # Render reliability for every engine
 
-Derived from the first field test (issue #12), not a fixed style preset. A container can appear to have the correct duration because its audio is complete while the video is missing frames. A successful process, metadata duration, unique frame hashes or a valid MP4 alone is insufficient.
+A container can appear to have the correct duration because its audio is complete while the video is missing frames. A successful process, metadata duration, unique frame hashes or a valid MP4 alone is insufficient.
 
 Before production freeze the intended frame grid, dimensions, audio expectation, asset/recipe revision and output path. Choose FPS based on the reference, target platform, real motion, audio and resources, not a mandatory high FPS. Keep originals and previous valid outputs. Use a short full-resolution proof for demanding effects. For custom or parallel rendering, cap concurrency to observed resources; record each worker's exit status independently, not only the last shell command. Never publish partial output.
+
+## Match the tool to the grid
+
+- Local preview, layers and CFR audit support 1–120 fps, 1–36,000 frames and up to 600 seconds on the actual frame grid. Use integer FPS or a ratio like 30000/1001. Both dimensions must be 16–7680 pixels, at most 7680 × 4320 pixels in total. Use even sides for preview and layers. The bridge is stricter at integer 1–60 fps, even sides up to 3840 and at most 3840 × 2160 pixels total.
+- Detailed probes for layers, bridge and audit stop at 72,001 video packets and reject a probe reaching that limit. This allows extra packets per frame. It does not bound every codec allocation. Use a suitable editor or verified shorter parts when a tool cannot cover the requested grid. Never silently reduce the delivery target.
+- Use fresh MP4 paths in a private directory on a filesystem supporting hard links. The preview waits for successful encoder completion and expected frame count (30 minute timeout). Always inspect the resulting media. A progress report is insufficient for final verification.
 
 ## Choose work by cost
 

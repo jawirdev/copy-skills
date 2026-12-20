@@ -3,7 +3,6 @@ import argparse
 from contextlib import contextmanager
 import threading
 import time
-from fractions import Fraction
 import json
 import math
 import os
@@ -14,6 +13,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
+from media_contract import PROBE_LIMIT, bind, checked_stream, dimensions, rate, timeline
 from match_font import lettering
 from graphics import bands, primitive, local_effects, validate_path
 
@@ -35,13 +35,14 @@ def prepare(layer, assets, images=None):
         extras = {"text", "color", "tracking_em"} if "text" in layer else {"aspect", "radius", "fit"}
     if set(layer) - common - extras:
         raise ValueError(f"Unsupported layer properties: {set(layer)-common-extras}")
-    start, end = layer["start_ms"], layer["end_ms"]
+    start, end = layer.get("start_ms"), layer.get("end_ms")
     if type(start) is not int or type(end) is not int or not 0 <= start < end:
         raise ValueError("Invalid layer interval.")
     if layer.get("ease", "linear") not in ("linear", "smooth", "ease_in", "ease_out", "step"):
         raise ValueError("Unknown easing.")
-    keys = layer["keys"]
-    if not keys or keys[0]["ms"] != 0 or "height" not in keys[0]:
+    keys = layer.get("keys")
+    if (not isinstance(keys, list) or not keys or any(not isinstance(k, dict) for k in keys)
+            or keys[0].get("ms") != 0 or "height" not in keys[0]):
         raise ValueError("Start each layer with ms 0 and height.")
     last = -1
     for key in keys:
@@ -71,7 +72,7 @@ def prepare(layer, assets, images=None):
         raise FileNotFoundError(path)
     if "text" in layer:
         tracking = layer.get("tracking_em", 0)
-        if not -.1 <= tracking <= .25:
+        if type(tracking) not in (int, float) or not -.1 <= tracking <= .25:
             raise ValueError("Invalid tracking.")
         mask = lettering(path, layer["text"], tracking)
         im = Image.new("RGBA", mask.size, layer.get("color", "#ffffff"))
@@ -85,10 +86,10 @@ def prepare(layer, assets, images=None):
                 im = ImageOps.exif_transpose(source).convert("RGBA")
             if images is not None:
                 images[path] = im
-        if not 0 <= layer.get("radius", 0) <= .5:
+        if type(layer.get("radius", 0)) not in (int, float) or not 0 <= layer.get("radius", 0) <= .5:
             raise ValueError("Invalid corner radius.")
     aspect = layer.get("aspect", im.width/im.height)
-    if not 0 < aspect <= 128:
+    if type(aspect) not in (int, float) or not 0 < aspect <= 128:
         raise ValueError("Invalid aspect ratio.")
     return im, aspect
 
@@ -253,30 +254,33 @@ def _watch_pipes(processes, seconds):
 def video_info(path, timeout=180):
     data = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "V:0",
-        "-show_entries", "stream=width,height,avg_frame_rate,sample_aspect_ratio:"
+        *PROBE_LIMIT, "-show_entries", "stream=nb_read_packets,width,height,avg_frame_rate,sample_aspect_ratio:stream_side_data=rotation:"
         "frame=best_effort_timestamp_time", "-of", "json", str(path)], timeout=timeout))
-    stream = data["streams"][0]
-    fps = Fraction(stream["avg_frame_rate"])
-    if fps <= 0 or stream.get("sample_aspect_ratio", "1:1") not in ("1:1", "N/A"):
-        raise ValueError("Use a square-pixel constant-rate base.")
+    stream = checked_stream(data)
+    dimensions(stream["width"], stream["height"], even=True)
+    fps = rate(stream["avg_frame_rate"])
+    if (stream.get("sample_aspect_ratio", "1:1") not in ("1:1", "N/A")
+            or any(float(d.get("rotation", 0)) % 360 for d in stream.get("side_data_list", []))):
+        raise ValueError("Bake rotation and use square pixels before layering.")
     stamps = [float(f["best_effort_timestamp_time"]) for f in data["frames"]]
-    if not stamps or any(abs(t-i/float(fps)) > .0011 for i, t in enumerate(stamps)):
+    timeline(fps, len(stamps))
+    if any(not math.isfinite(t) or abs(t-i/float(fps)) > .0011 for i, t in enumerate(stamps)):
         raise ValueError("Use a constant-rate base starting at zero. Preserve original A/V offsets.")
-    if stream["width"] % 2 or stream["height"] % 2:
-        raise ValueError("Use even dimensions.")
     return stream["width"], stream["height"], fps, len(stamps)
 
 
 def render(source, layers, assets, output, stall_seconds=180):
     if type(stall_seconds) is not int or not 1 <= stall_seconds <= 86400:
         raise ValueError("Choose a stall timeout between 1 and 86400 seconds.")
-    if output.exists():
+    if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     src = source.resolve(strict=True)
     if not src.is_file() or not layers:
         raise ValueError("Supply a local base video and at least one layer.")
-    ids = [layer["id"] for layer in layers]
-    if len(set(ids)) != len(ids) or any(not isinstance(name, str) or not name for name in ids):
+    if not isinstance(layers, list) or any(not isinstance(layer, dict) for layer in layers):
+        raise ValueError("Supply a list of layer objects.")
+    ids = [layer.get("id") for layer in layers]
+    if any(not isinstance(name, str) or not name.strip() for name in ids) or len(set(ids)) != len(ids):
         raise ValueError("Assign a unique nonempty string id to each layer.")
     w, h, fps, count = video_info(src, stall_seconds)
     images = {}
@@ -321,6 +325,5 @@ if __name__ == "__main__":
     parser.add_argument("--stall-seconds", type=int, default=180,
                         help="Time limit for probing or no frame progress, not total render time")
     args = parser.parse_args()
-    bindings = dict(pair.split("=", 1) for pair in args.asset)
     render(args.base, json.loads(args.layers.read_text(encoding="utf-8-sig")),
-           {k: Path(v) for k, v in bindings.items()}, args.output, args.stall_seconds)
+           bind(args.asset), args.output, args.stall_seconds)

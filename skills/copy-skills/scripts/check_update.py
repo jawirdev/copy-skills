@@ -3,7 +3,8 @@ import argparse
 import json
 from pathlib import Path
 import re
-from urllib.request import Request, urlopen
+from http.client import HTTPException
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "https://raw.githubusercontent.com/jawirdev/copy-skills/main/skills/copy-skills/version.json"
@@ -11,7 +12,8 @@ MAX_BYTES = 16384
 
 
 def validate(data):
-    if not isinstance(data, dict) or data.get("schema") != 1 or data.get("skill") != "copy-skills":
+    if (not isinstance(data, dict) or type(data.get("schema")) is not int
+            or data["schema"] != 1 or data.get("skill") != "copy-skills"):
         raise ValueError("Invalid Copy Skills manifest.")
     version = data.get("version")
     if not isinstance(version, str) or not re.fullmatch(r"(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})", version):
@@ -32,9 +34,14 @@ def read_local(path):
         return decode(f.read(MAX_BYTES + 1))
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def read_online():
     req = Request(URL, headers={"Accept": "application/json", "User-Agent": "copy-skills-version-check"})
-    with urlopen(req, timeout=5) as response:
+    with build_opener(NoRedirect).open(req, timeout=5) as response:
         if response.geturl() != URL:
             raise ValueError("Unexpected manifest location.")
         return decode(response.read(MAX_BYTES + 1))
@@ -51,7 +58,7 @@ def compare(local, available):
 def check(local_path=ROOT / "version.json", online=False, manifest=None):
     try:
         local = read_local(local_path)
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return {"local_version": None, "status": "unknown", "reason": "Local manifest missing or invalid."}
     if not online and manifest is None:
         return {"local_version": local["version"], "status": "not_checked"}
@@ -60,7 +67,7 @@ def check(local_path=ROOT / "version.json", online=False, manifest=None):
         result = compare(local, available)
         result["source"] = URL if online else "supplied_local_manifest"
         return result
-    except (OSError, ValueError):
+    except (OSError, HTTPException, ValueError, RecursionError):
         return {"local_version": local["version"], "status": "unknown",
                 "reason": "Available manifest could not be read or validated; keep current package."}
 

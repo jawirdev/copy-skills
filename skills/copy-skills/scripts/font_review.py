@@ -5,7 +5,6 @@ downloads, automatic missing-glyph detection or complex shaping claims.
 """
 import argparse
 import json
-import math
 from pathlib import Path
 import statistics
 

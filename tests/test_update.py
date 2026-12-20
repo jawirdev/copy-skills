@@ -39,7 +39,7 @@ class UpdateTests(unittest.TestCase):
             decode(b" " * 16385)
 
     def test_default_never_networks(self):
-        with patch("check_update.urlopen") as request:
+        with patch("check_update.build_opener") as request:
             self.assertEqual(check()["status"], "not_checked")
             request.assert_not_called()
 
@@ -53,13 +53,13 @@ class UpdateTests(unittest.TestCase):
             p = Path(tmp) / "version.json"
             original = json.dumps(manifest("99.0.0"))
             p.write_text(original)
-            with patch("check_update.urlopen") as request:
+            with patch("check_update.build_opener") as request:
                 self.assertEqual(check(manifest=p)["status"], "update_available")
                 request.assert_not_called()
             self.assertEqual(p.read_text(), original)
 
     def test_missing_local_unknown(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with patch("check_update.urlopen") as request:
+            with patch("check_update.build_opener") as request:
                 self.assertEqual(check(Path(tmp) / "missing.json", online=True)["status"], "unknown")
                 request.assert_not_called()

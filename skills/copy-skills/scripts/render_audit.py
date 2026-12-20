@@ -7,28 +7,13 @@ import argparse
 from fractions import Fraction
 import hashlib
 import json
-import math
 from pathlib import Path
-import re
 import subprocess
 
 from finish import decode_check, streams, local, input_args
+from media_contract import MAX_SECONDS, PROBE_LIMIT, checked_stream, dimensions, rate, timeline
 
-MAX_FRAMES = 36000
-MAX_SECONDS = 600
 TIMEOUT = 180
-
-
-def rate(value):
-    if type(value) is int:
-        result = Fraction(value)
-    elif isinstance(value, str) and re.fullmatch(r"[1-9][0-9]{0,5}/[1-9][0-9]{0,5}", value):
-        result = Fraction(value)
-    else:
-        raise ValueError("FPS must be an integer or a positive rational string.")
-    if not 1 <= result <= 120:
-        raise ValueError("Supported FPS range is 1–120.")
-    return result
 
 
 def plan(spec):
@@ -38,10 +23,8 @@ def plan(spec):
         raise ValueError("Unknown audit plan fields.")
     fps = rate(spec.get("fps"))
     w,h,n = (spec.get(k) for k in ("width","height","frames"))
-    if (any(type(v) is not int for v in (w,h,n)) or not 16<=w<=7680
-            or not 16<=h<=7680 or w*h>7680*4320 or not 1<=n<=MAX_FRAMES
-            or n/fps>MAX_SECONDS):
-        raise ValueError("Use bounded dimensions and <=36000 frames / 600 seconds.")
+    dimensions(w, h)
+    timeline(fps, n)
     if spec.get("audio") not in ("present","absent","any"):
         raise ValueError("Declare audio presence.")
     for k,lo,hi in (("audio_start_ms",-1000,MAX_SECONDS*1000),
@@ -57,8 +40,8 @@ def plan(spec):
 def probe_frames(path):
     # Integer PTS ticks avoid false errors from decimal timestamps and 29.97 fps.
     args=["ffprobe","-v","error",*input_args(path),"-select_streams","V:0",
-          "-show_frames","-show_streams","-show_entries",
-          "stream=width,height,codec_name,pix_fmt,time_base,duration_ts,sample_aspect_ratio,"
+          *PROBE_LIMIT,"-show_frames","-show_streams","-show_entries",
+          "stream=nb_read_packets,width,height,codec_name,pix_fmt,time_base,duration_ts,sample_aspect_ratio,"
           "color_range,color_space,color_transfer,color_primaries:"
           "stream_side_data=rotation:frame=best_effort_timestamp",
           "-of","json"]
@@ -80,10 +63,10 @@ def audit(path,spec,peak=True):
         raise ValueError("Audit supports prepared CFR MP4 files.")
     before=path.stat()
     data=probe_frames(path)
+    v = checked_stream(data)
     videos,audios=streams(path)
-    if len(videos)!=1 or len(data.get("streams",[]))!=1:
+    if len(videos)!=1:
         raise ValueError("Expected exactly one moving video stream.")
-    v=data["streams"][0]
     issues=[]
     tb=Fraction(v["time_base"])
     if tb<=0 or tb>=1/(4*fps):

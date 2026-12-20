@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'skills/copy-skills/scripts/external_render.py'
+      - 'skills/copy-skills/scripts/media_contract.py'
+      - 'skills/copy-skills/scripts/finish.py'
+      - 'skills/copy-skills/scripts/audio.py'
       - 'evals/engine-smoke/**'
       - '.github/workflows/engine-smoke.yml'
   workflow_dispatch:

@@ -6,6 +6,8 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 [English guide](README.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
 
+**Versi 0.16.0 memasuki feature freeze.** Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
+
 ## Mulai tanpa ribet
 
 **Sudah terpasang?** Kirim referensi dan foto/klip sekaligus: “Pakai Copy Skills untuk edit bahan ini seperti video referensi. Sesuaikan sendiri.” Kirim referensi saja jika hanya ingin analisis.

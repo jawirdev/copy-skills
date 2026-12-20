@@ -16,6 +16,8 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
+from media_contract import PROBE_LIMIT, checked_stream, timeline
+
 SCRIPTS = Path(__file__).resolve().parent
 SAFE_ENV = ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "TMP", "TEMP",
             "LANG", "LC_ALL", "TZ", "XDG_CACHE_HOME", "XDG_CONFIG_HOME",
@@ -39,8 +41,9 @@ def validate(spec):
     w,h,fps,frames = (spec.get(k) for k in ("width","height","fps","frames"))
     if (any(type(v) is not int for v in (w,h,fps,frames)) or min(w,h) < 16
             or w % 2 or h % 2 or max(w,h)>3840 or w*h>3840*2160
-            or not 1<=fps<=60 or not 1<=frames<=36000 or frames/fps>600):
+            or not 1<=fps<=60):
         raise ValueError("Use bounded even dimensions, integer 1–60 fps, and <=10 minutes.")
+    timeline(fps, frames)
     if spec.get("audio") not in ("present","absent","any"):
         raise ValueError("Declare expected audio presence.")
     if engine == "remotion":
@@ -111,11 +114,11 @@ def inspect(path,spec,timeout=120):
     validate(spec)
     path=Path(path).resolve(strict=True)
     cmd=["ffprobe","-v","error","-protocol_whitelist","file","-i",str(path),
-         "-select_streams","V:0","-show_frames","-show_streams",
-         "-show_entries","stream=codec_name,pix_fmt,width,height,sample_aspect_ratio:"
+         "-select_streams","V:0",*PROBE_LIMIT,"-show_frames","-show_streams",
+         "-show_entries","stream=nb_read_packets,codec_name,pix_fmt,width,height,sample_aspect_ratio:"
          "stream_side_data=rotation:frame=best_effort_timestamp_time","-of","json"]
     data=json.loads(run(cmd,path.parent,timeout,capture=True))
-    v=data["streams"][0]
+    v = checked_stream(data)
     if (v["codec_name"]!="h264" or v["pix_fmt"]!="yuv420p"
             or v.get("sample_aspect_ratio","1:1") not in ("1:1","N/A")
             or any(float(d.get("rotation",0))%360!=0 for d in v.get("side_data_list",[]))):
@@ -139,7 +142,7 @@ def inspect(path,spec,timeout=120):
 
 
 def render(project,spec,output,trusted=False,timeout=300):
-    if not trusted:
+    if trusted is not True:
         raise PermissionError("Explicit trusted-project approval is required to execute project code.")
     if os.name!="posix":
         raise OSError("External bridge currently supports POSIX hosts only.")
