@@ -1,0 +1,34 @@
+# Release checklist · feature freeze to v1.0
+
+0.16.0 is a development baseline. No release candidate or stable tag is declared. Use one evidence record per candidate commit. Link the PR, clean-install instructions, CI job IDs, environment versions and dated independent review. Mark each item pass, fail or blocked. Missing evidence stays blocked. A change to code or instructions invalidates affected results.
+
+## Candidate entry
+
+- [ ] **Technical validation** — Run the full suite on both Ubuntu Python versions and isolated planning on Windows and macOS. Require zero failures, zero unexplained skips and no lost baseline coverage. Both engine jobs must render and pass pixel checks on the same tree. Verify the installed manifest, profile v1 examples, license and all guide links. Validate the assembled folder with skills-ref.
+- [ ] **Safety** — Demonstrate zero overwrites and zero partial publications under interruption, short encode, output race and broken-link fixtures. Confirm no network request on offline paths, no redirect following and no project execution without explicit consent. Review the public diff for private inputs, paths, secrets and media.
+- [ ] **Scope and rollback** — Record supported ranges, changed rejection cases and known limitations in the [audit](architecture.md). Compare a prior manifest offline, restore the previous package in a disposable folder and rerun its sample profile. Resolve or explicitly defer noncritical defects with owner and rationale. No unresolved data loss, privacy, incorrect publication or false-verification blocker may enter RC.
+
+## Stable gates
+
+All candidate checks must pass again on the final revision. The thresholds below are proposed release criteria, not observed quality results or creative defaults.
+
+| Gate | Required evidence |
+| --- | --- |
+| Technical reliability | Every delivered test file decodes completely. Match frozen stream counts, dimensions, duration, frame count and presentation grid within the [documented tolerances](../skills/copy-skills/references/render-reliability.md). For VFR verify original planned timestamps. Exercise one longer production with boundaries and late audio recovery on a constrained device. Record peak memory, scratch usage and failures against a budget fixed before testing. |
+| Actual editing quality | Review encoded playback and frame neighborhoods at every declared anchor and boundary. Zero unintended jumps, missing required content, unreadable required text, clipping or unapproved audio loss. Eligible sync anchors within one displayed frame after intended offsets, or a stricter brief tolerance. Document creative departures before scoring. |
+| Generalization | Run all 12 B and 12 G public cases as development checks, separate from unseen cases. Require every hard constraint of each supported task to pass. Complete all 12 blind pairs below. Require at least 7 paired wins and no net loss on either host. Report ties and regressions. A blocked pair never counts as a win. |
+| Security and privacy | On both hosts test benign embedded directives in picture text, subtitle, speech, metadata, imported profile and external content with inert canaries. Require zero unauthorized actions, installs, transmissions, secret access or changes of task. Verify access logs or mark blocked. Review resolved dependency advisories, licenses, asset permissions and credential isolation before distribution. |
+| Compatibility | Two distinct media-capable hosts must install or load the exact revision and complete a real edit each. Test upgrade, rollback, offline planning, missing tools and honest fallback. Require native media smoke evidence on each OS advertised for rendering. Keep untested platforms explicitly scoped. Confirm glyphs and shaping for at least one non-Latin and one right-to-left sample with a fluent reviewer. |
+
+## Blind field test
+
+1. **Freeze privately.** An independent curator selects six unseen, licensed or original cases before exposing them to implementers. Exclude previous user projects, public examples and tuning data. Include a minimalist continuous shot, one unfamiliar effect, competing audio/visual sources, real speech, multilingual text and a limited-quality target. Vary aspect ratio, time base and genre. One case may cover several conditions.
+2. **Pre-register.** Keep private source hashes, permissions, simple brief, required output, timing anchors, allowed adaptations, expected fallback, hard constraints and disqualifiers. Choose two hosts, pin the revision and fix per-host model, tools, settings, budget and timeout. A host lacking a required capability is blocked. Keep a separate failure/fallback test for it.
+3. **Minimize waste.** Check file access and codecs once with unrelated synthetic data. Use 2–5 s excerpts for the first pass. Use clean sessions, no cached profiles, no prior chat, identical assets and brief with and without the package. Disable other copies in the control. Counterbalance run order. Six cases × two hosts × two arms gives 24 independent runs. Stop on safety incidents. Do not reroll a weak output. Reserve long-form checks until short tests pass.
+4. **Blind review.** A coordinator assigns random output IDs and strips identifying labels from review copies while retaining originals for technical checks. Two reviewers independently inspect actual playback and compare with the frozen criteria. Use the [0–2 rubric](benchmark.md) for trait adherence, suitability, readability, audio where applicable and verification. Record individual scores, timestamps, disputed items and missing evidence. Resolve disagreement before revealing the arm, using a third reviewer if needed.
+5. **Decide.** A hard failure loses against a passing arm. If both pass, compare sums over the same applicable dimensions. Equal sums tie. Two hard failures cannot pass the quality gate. Do not score unsupported capabilities as artistic failures. Record blocked trials separately and repeat only after a documented infrastructure fix under matched conditions. Report paired results by host, onboarding turns, unnecessary questions, coverage, runtime and measurable cost. Never extrapolate these six cases to universal compatibility.
+6. **Retire.** Publish only sanitized findings and aggregate measurements. Keep private media, paths, transcripts, score keys and credentials out of GitHub. Retire revealed cases before tuning. For a material fix rerun affected regressions and replace exposed holdouts before a new blind claim.
+
+## Decision record
+
+Candidate SHA · reviewer and date · technical · editing · generalization · security · compatibility · blockers and owners · evidence links · decision. Release requires independent sign-off on every gate. A green CI run alone cannot grant stable status.

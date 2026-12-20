@@ -40,6 +40,17 @@ class SkillContractTests(unittest.TestCase):
             for script in re.findall(r"(?<!/)scripts/[a-z_]+\.py", text):
                 self.assertIn(script, files)
 
+    def test_guides_and_examples_are_reachable(self):
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        guides = list((SKILL / "references").glob("*.md"))
+        linked = set(re.findall(r"\]\((references/[^)]+)\)", entry))
+        for guide in guides:
+            self.assertIn(guide.relative_to(SKILL).as_posix(), linked)
+            text = guide.read_text(encoding="utf-8")
+            linked.update("references/" + path for path in re.findall(r"\]\(([^/()]+\.json)\)", text))
+        for example in (SKILL / "references").glob("*.json"):
+            self.assertIn(example.relative_to(SKILL).as_posix(), linked)
+
     def test_agent_prompt(self):
         config = yaml.safe_load((SKILL / "agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertIn("$" + SKILL.name, config["interface"]["default_prompt"])

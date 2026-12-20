@@ -10,7 +10,7 @@ Remotion has separate license terms: https://www.remotion.dev/docs/license/prici
 
 ## Run
 
-Author the composition with exact dimensions, integer FPS and frame count. Write a private plan:
+Author the composition with exact dimensions, integer FPS and frame count. Adapt the [sample plan](engine-plan-example.json) privately.
 
 Remotion:
 ~~~json

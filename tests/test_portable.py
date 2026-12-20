@@ -54,3 +54,9 @@ class PortableTests(unittest.TestCase):
         a, b = json.loads((self.work / "shots.json").read_bytes())["events"]
         self.assertEqual((a["end_ms"], b["start_ms"], b["end_ms"], b["role"]),
                          (1050, 1050, 2000, "結論"))
+
+    def test_cue_report_without_renderer_or_site_packages(self):
+        cues = self.pkg / "references" / "cues-example.json"
+        self.cli("audio.py", "cues", str(cues), "report.json")
+        self.assertEqual(json.loads((self.work / "report.json").read_bytes())["status"],
+                         "review_required")

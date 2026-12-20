@@ -4,6 +4,8 @@
 
 Copy Skills is a portable AI skill for studying a reference video and adapting its editing style to new material. It combines a [review protocol](skills/copy-skills/references/analysis.md), a [reusable profile](skills/copy-skills/references/example.json) and a [transfer guide](skills/copy-skills/references/transfer.md).
 
+**0.16.0 feature freeze.** See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
+
 ## Quick start — no master prompt required
 
 **Already installed?** Attach the reference and your photos/clips in one request: “Use Copy Skills to edit these assets like my reference. Adapt it to fit.” You can also send only a reference and ask for analysis.

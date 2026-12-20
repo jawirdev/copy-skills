@@ -1,38 +1,45 @@
 """Project a Copy Skills style profile onto a new duration in milliseconds."""
 import argparse
+from fractions import Fraction
 import json
 from pathlib import Path
 
 
 def project(profile, target):
-    source = profile["duration_ms"]
-    if profile["version"] != 1 or type(source) is not int or source <= 0:
-        raise ValueError("Expected a v1 profile with a positive integer duration_ms.")
-    if type(target) is not int or target <= 0:
-        raise ValueError("Target must be positive integer milliseconds.")
-    if not isinstance(profile["rules"], dict) or not profile["events"]:
+    if not isinstance(profile, dict) or type(profile.get("version")) is not int or profile["version"] != 1:
+        raise ValueError("Expected a v1 profile.")
+    source = profile.get("duration_ms")
+    if type(source) is not int or source <= 0 or type(target) is not int or target <= 0:
+        raise ValueError("Source and target must be positive integer milliseconds.")
+    if (not isinstance(profile.get("rules"), dict) or not isinstance(profile.get("events"), list)
+            or not profile["events"]):
         raise ValueError("Supply rules and at least one event.")
+    scale = Fraction(target, source)
     events, seen = [], set()
     for e in profile["events"]:
-        name = e["id"]
-        start, end = e["start_ms"], e["end_ms"]
-        if not isinstance(name, str) or not name or name in seen:
+        if not isinstance(e, dict):
+            raise ValueError("Each event must be an object.")
+        name = e.get("id")
+        start, end = e.get("start_ms"), e.get("end_ms")
+        if not isinstance(name, str) or not name.strip() or name in seen:
             raise ValueError(f"Invalid or duplicate event ID: {name}")
         seen.add(name)
         if (type(start) is not int or type(end) is not int or
                 not 0 <= start < end <= source):
             raise ValueError(f"Invalid source range: {name}")
-        if e["timing"] not in ("scale", "fixed"):
+        if e.get("timing") not in ("scale", "fixed"):
             raise ValueError(f"Unknown timing mode: {name}")
         minimum = e.get("min_ms", 1)
         if type(minimum) is not int or minimum < 1:
             raise ValueError(f"Invalid minimum: {name}")
         # Map shared endpoints once by the same rounding rule.
-        a = round(start * target / source)
-        b = round(end * target / source) if e["timing"] == "scale" else a + end - start
+        a = round(start * scale)
+        b = round(end * scale) if e["timing"] == "scale" else a + end - start
         if b > target or b - a < minimum:
             raise ValueError(f"Replan {name}: exceeds target or minimum hold.")
         item = dict(e, start_ms=a, end_ms=b)
+        if "cue_ms" in e and "cue_offset_ms" not in e:
+            raise ValueError(f"Replan {name}: supply cue_offset_ms instead of an absolute cue.")
         if "cue_offset_ms" in e:
             if type(e["cue_offset_ms"]) is not int:
                 raise ValueError(f"Invalid cue offset: {name}")

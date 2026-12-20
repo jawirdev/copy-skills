@@ -2,6 +2,10 @@
 
 Use a focused branch and pull request. Keep the skill portable and avoid changes unrelated to the proposed improvement.
 
+## Feature freeze
+
+Until the [release gates](evals/release-checklist.md) are reviewed, limit changes to reproducible defects, security, compatibility, documentation and evaluation. For an exception record a material blocker, alternatives, regression coverage and rollback plan in the PR. Keep user work and private evaluation materials outside the repository. Check the [workflow map](evals/architecture.md) to find affected tests and interfaces.
+
 ## Local setup
 
 Install Python 3.9+, FFmpeg/ffprobe with libx264, and at least two local font families for font matching tests. From the repository root:

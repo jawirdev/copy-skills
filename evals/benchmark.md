@@ -1,6 +1,6 @@
 # Real-world benchmark protocol (not run)
 
-Run the same licensed or synthetic input and user brief on the same host/model, first without Copy Skills and then with it, in independent clean sessions. Keep tool access, budgets, model settings and deliverable requirements constant. Randomize/blind the review order where feasible. Record commit, host, media metadata, tool calls, tokens if exposed, runtime, output paths and evidence coverage. Do not publish private media. All 12 cases below are unrun; no model quality score exists yet. Also use the [generalization and onboarding suite](generalization.md) with independent, previously unseen references and no developer chat history. Published scenarios are development checks, not blind holdouts.
+Run the same licensed or synthetic input and user brief on the same host/model, with and without Copy Skills in counterbalanced order, in independent clean sessions. Keep tool access, budgets, model settings and deliverable requirements constant. Randomize/blind the review order where feasible. Record commit, host, media metadata, tool calls, tokens if exposed, runtime, output paths and evidence coverage. Do not publish private media. All 12 cases below are unrun; no model quality score exists yet. Also use the [generalization and onboarding suite](generalization.md) with independent, previously unseen references and no developer chat history. Published scenarios are development checks, not blind holdouts.
 
 | ID | Reference and target setup | Hard checks |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Run the same licensed or synthetic input and user brief on the same host/model, 
 
 For each case report baseline and skill: hard checks pass/fail/blocked, selected trait adherence (0–2 with evidence), target suitability (0–2), readability/coherence (0–2), audio when applicable (0–2 or N/A), and evidence verification (0–2). Define 0 = absent/failed, 1 = partial, 2 = supported and appropriate. Never treat unavailable tools as success. Record individual scores and reviewer disagreement, not a global visual similarity percentage. Report paired wins/ties/losses only among comparable completed cases.
 
-Release gate proposal: all mandatory requirements met on completed cases, no critical privacy or rendering failure, improvement on a majority of comparable cases, and installations/real runs on at least two agent hosts. Timing target is within one displayed frame for selected measurable anchors where feasible, not for intentionally changed timing. Log all blocked cases and unresolved differences. Do not claim this protocol passed until actual artifacts are reviewed.
+Use the [release checklist](release-checklist.md) for thresholds, blocked rows and evaluation order. A planned timing offset is part of the target. Measure residual error after accounting for that offset.
 
 ## Executable engine smoke (separate from model benchmark)
 

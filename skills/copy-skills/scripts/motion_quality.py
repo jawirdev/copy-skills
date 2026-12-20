@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-from render_audit import rate
+from media_contract import MAX_FRAMES, rate
 
 
 def finite(value,lo,hi):
@@ -26,7 +26,7 @@ def analyze(spec):
     if spec.get("source") not in ("planned","measured","simulated"):
         raise ValueError("Label samples planned, measured or simulated.")
     samples=spec.get("samples")
-    if not isinstance(samples,list) or not 2<=len(samples)<=36000:
+    if not isinstance(samples,list) or not 2<=len(samples)<=MAX_FRAMES:
         raise ValueError("Supply 2–36000 ordered per-frame samples for one visible layer.")
     limits=spec.get("limits",{})
     bounds={"step_diagonal_pct":10000,"scale_step_pct":1000000,"rotation_step_deg":36000,

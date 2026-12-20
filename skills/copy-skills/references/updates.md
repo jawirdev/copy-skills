@@ -1,6 +1,6 @@
 # Smart update check
 
-Copy Skills is an alpha project. The package's version.json and SKILL.md metadata identify a development version; a Git commit identifies exact source. The public main branch may move. A version match alone does not prove byte-for-byte identity, especially for a manually modified or partial package.
+Copy Skills is in feature freeze. The package's version.json and SKILL.md metadata identify a development version; a Git commit identifies exact source. The public main branch may move. A version match alone does not prove byte-for-byte identity, especially for a manually modified or partial package.
 
 ## Start or continue
 
@@ -21,7 +21,7 @@ python3 scripts/check_update.py --online
 python3 scripts/check_update.py --manifest /path/to/downloaded/version.json
 ~~~
 
-No arguments prints the local version only. --online explicitly permits one bounded HTTPS request to the fixed official manifest endpoint. --manifest compares with a local manifest without a network request; establish its provenance separately. The helper never downloads scripts, installs packages, writes files, uploads inputs, or executes a command from remote data. Network failure or invalid manifests produce an unknown status, not a false "up to date." The helper does not persist a cache or schedule checks; once-per-project behavior is the agent's responsibility. If a host lacks shell tools, use the same rules through its permitted repository reader.
+No arguments prints the local version only. --online explicitly permits one HTTPS request to the fixed official endpoint. The helper rejects redirects and uses a five-second socket timeout and a 16 KiB manifest limit. --manifest compares with a local manifest without a network request; establish its provenance separately. The helper never downloads scripts, installs packages, writes files, uploads inputs, or executes a command from remote data. Network failure or invalid manifests produce an unknown status, not a false "up to date." The helper does not persist a cache or schedule checks; once-per-project behavior is the agent's responsibility. If a host lacks shell tools, use the same rules through its permitted repository reader.
 
 ## Refresh without losing work
 

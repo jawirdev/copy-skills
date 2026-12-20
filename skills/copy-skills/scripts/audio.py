@@ -139,10 +139,10 @@ def sync(beats_ms, visual_ms):
 def cue_report(plan):
     """Check explicit target audio/visual pairs. All offsets are audio minus visual."""
     from fractions import Fraction
-    from render_audit import rate, MAX_FRAMES, MAX_SECONDS
+    from media_contract import MAX_FRAMES, MAX_MS, rate, timeline
 
     def ms(value):
-        if type(value) not in (int, float) or not -600000 <= value <= 600000:
+        if type(value) not in (int, float) or not -MAX_MS <= value <= MAX_MS:
             raise ValueError("Use finite millisecond values within +/-600000.")
         return Fraction(str(value))
 
@@ -152,11 +152,10 @@ def cue_report(plan):
     if not isinstance(plan, dict) or set(plan) != {
             "fps", "frames", "audio_origin_ms", "tolerance_ms", "cues"}:
         raise ValueError("Declare FPS, frames, verified audio origin, tolerance and explicit cues.")
-    step = 1000 / rate(plan["fps"])
+    fps = rate(plan["fps"])
+    step = 1000 / fps
     count, cues = plan["frames"], plan["cues"]
-    if (type(count) is not int or not 1 <= count <= MAX_FRAMES or
-            count * step > MAX_SECONDS * 1000):
-        raise ValueError("Use the supported CFR audit grid.")
+    timeline(fps, count)
     origin, tolerance = ms(plan["audio_origin_ms"]), ms(plan["tolerance_ms"])
     if tolerance < 0 or not isinstance(cues, list) or not 1 <= len(cues) <= MAX_FRAMES:
         raise ValueError("Provide a nonnegative tolerance and 1–36000 pairs.")
