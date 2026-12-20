@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development 0.16.2 adds optional, revision-linked visual companion guidance and an open-ended, brief-driven asset review workflow. No new runtime dependencies or renderer changes. The 0.16.1 security and blind-test hold remains in force; [visual evaluation](evals/visual-companions.md) is planned, not measured.
+
 - Development 0.16.1 keeps the freeze. Reject incomplete scan evidence, restrict manifest-selected paths, detect changes during verification, bound stalled subprocesses and recognize numeric release candidates offline. Use Python 3.11+ for media, Pillow 13+ and the updated dependency files. Keep profile v1. See [audit, migration and residual risks](evals/technical-security.md).
 
 - Development 0.16.0 begins feature freeze. Route instructions by deliverable, separate evidence from permissions and share media limits across preview, verification and finishing. Stage previews before no-overwrite publication, bound detailed probes, reject ambiguous profiles and bindings, and refuse manifest redirects. Profile v1 and CLI names remain. Read [migration limits and test evidence](evals/architecture.md) before upgrading and use the [release checklist](evals/release-checklist.md).

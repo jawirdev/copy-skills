@@ -2,6 +2,10 @@
 
 0.16.1 remains in development against the 0.16.0 baseline. No release candidate or stable tag is declared. Use one evidence record per candidate commit. Link the PR, clean-install instructions, CI job IDs, environment versions and dated independent review. Mark each item pass, fail or blocked. Missing evidence stays blocked. A change to code or instructions invalidates affected results.
 
+## 0.16.2 instruction extension
+
+The optional [visual companions](visual-companions.md) change modifies the installed instructions only. All prior 0.16.1 evidence remains historical evidence for its exact revision; rerun affected package checks and agent behavior/visual evaluation before promotion. The existing distribution and blind-test hold is unchanged. No stable or RC claim.
+
 ## 9B.1 decision · 20 December 2026
 
 **Hold blind testing, distribution and release.** [Environment evidence](environment-readiness.md) · [PR 20 and CI](https://github.com/jawirdev/copy-skills/pull/20). The installed subtree is unchanged. Earlier candidate results carry over only for identical package bytes and passing regression checks. No independent sign-off.

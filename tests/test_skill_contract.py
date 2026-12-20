@@ -60,3 +60,20 @@ class SkillContractTests(unittest.TestCase):
         for path in (SKILL / "references").glob("*.json"):
             with self.subTest(path=path.name):
                 json.loads(path.read_text(encoding="utf-8"))
+
+    def test_optional_visual_companions_contract(self):
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        guide = (SKILL / "references/visual-companions.md").read_text(encoding="utf-8")
+        manifest = json.loads((SKILL / "version.json").read_text(encoding="utf-8"))
+        data = yaml.safe_load(entry[4:].split("\n---\n", 1)[0])
+        self.assertEqual(data["metadata"]["version"], manifest["version"])
+        self.assertIn("references/visual-companions.md", entry)
+        links = re.findall(r"\]\((https://github\.com/[^)]+)\)", guide)
+        self.assertEqual(len(links), 6)
+        for link in links:
+            self.assertRegex(link, r"/blob/[0-9a-f]{40}/")
+        self.assertIn("not a closed taxonomy", guide)
+        self.assertIn("No companion is required", guide)
+        self.assertIn("do not activate hooks", guide)
+        self.assertIn("No automatic paid CLI/API fallback", guide)
+        self.assertIn("mark quality unverified", guide)
