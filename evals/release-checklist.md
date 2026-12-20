@@ -4,7 +4,7 @@
 
 ## 0.16.3 instruction extension
 
-User-reported field feedback: the revised edit moved more smoothly, but some rapid asset changes remained abrupt. This is subjective user feedback, not measured trajectory or verified playback evidence. The optional shared-world/camera guidance changes instructions only. Keep the original exact-revision evidence and existing distribution/blind-test hold. Evaluate on a future safe development case; no repeat of the user's completed video is required. Compare connected camera moves against intentional cuts, fast lyric readability, composition at peak zoom and actual motion continuity. No field performance claim until measured/reviewed.
+User-reported field feedback: the revised edit moved more smoothly, but some rapid asset changes remained abrupt. This is subjective user feedback, not measured trajectory or verified playback evidence. The optional shared-world/camera guidance changes instructions only. Keep the original exact-revision evidence and existing distribution/blind-test hold. Evaluate on a future safe development case; no repeat of the user's completed video is required. Compare connected camera moves against intentional cuts, fast lyric readability, composition at peak zoom and actual motion continuity. Also check a diagonal/vertical camera path, optional depth with an appropriate renderer, intentional hard cuts, deliberate layer entry/exit timing and a style that requires few or no effects. The technique vocabulary is guidance, not a validated preset or 3D engine. Existing executable cards are unchanged. No field performance claim until measured/reviewed.
 
 ## 0.16.2 instruction extension
 

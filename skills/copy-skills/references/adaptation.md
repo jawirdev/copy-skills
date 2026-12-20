@@ -22,7 +22,7 @@ Use [asset-design.md](asset-design.md) to decide which supplied components to ke
 
 Use [generalization.md](generalization.md) when a new technique or genre falls outside the examples. Learn the observable mechanism from this project's evidence, then select tools by requirements. Existing cards are optional starting points, never an exhaustive library or a reason to reject unfamiliar styles.
 
-For each significant technique, identify the observed behavior and evidence, likely function and confidence, dependencies and importance to the brief. Decide: preserve, adapt, replace, omit or add. Prefer the least complex change that satisfies the intended function. A change should have a concrete purpose, not novelty for its own sake.
+For each significant technique, identify the observed behavior and evidence, likely function and confidence, dependencies and importance to the brief. Decide: preserve, adapt, replace, omit or add. Prefer the least complex change that satisfies the intended function. Consult [techniques](techniques.md) for alternatives when camera direction, layer lifecycles, transitions or rapid text create problems; retain meaningful stillness and intentional cuts. A change should have a concrete purpose, not novelty for its own sake.
 
 | Situation | Possible target solution (verify before use) |
 | --- | --- |
