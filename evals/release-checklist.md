@@ -2,20 +2,35 @@
 
 0.16.1 remains in development against the 0.16.0 baseline. No release candidate or stable tag is declared. Use one evidence record per candidate commit. Link the PR, clean-install instructions, CI job IDs, environment versions and dated independent review. Mark each item pass, fail or blocked. Missing evidence stays blocked. A change to code or instructions invalidates affected results.
 
-## 9A decision · 20 December 2026
+## 9B.1 decision · 20 December 2026
+
+**Hold blind testing, distribution and release.** [Environment evidence](environment-readiness.md) · [PR 20 and CI](https://github.com/jawirdev/copy-skills/pull/20). The installed subtree is unchanged. Earlier candidate results carry over only for identical package bytes and passing regression checks. No independent sign-off.
+
+| Readiness check | Status | Evidence or missing condition |
+|---|---|---|
+| Native video smoke | Passed | Synthetic H.264/AAC, text, Unicode paths, decode and publication on Windows 2025 AMD64, macOS 26 arm64 and Ubuntu 24.04. |
+| Restricted FFmpeg test build | Passed | Source hash, signing fingerprint, no FFmpeg network, CAF demuxer or setts BSF. Specific synthetic job only. |
+| M4 across general toolchains | Failed | Ubuntu compatibility build lacks the documented vendor fix level. Other builds need patch evidence or verified exclusion. |
+| Dependency and binary clearance | Blocked | Registry and executable checks performed. Embedded library backports, independently authenticated browser builds and deployment licenses outstanding. |
+| Offline helper canaries and local process controls | Passed | Seven synthetic carriers, separate CI trace and local confinement checks. |
+| AI behavior, credential and egress logs | Blocked | Zero qualifying independent hosts. Two logged media-capable platforms required. |
+| Resource and measurement readiness | Blocked | Short-run timing, frame, audio and storage evidence available. Freeze per-host budgets and verify peak process-tree and scratch measurement. |
+| Independent blind evaluation approval | Blocked | Resolve the above failures and obtain review before opening holdouts. |
+
+## Current candidate and stable gates
 
 [Audit and evidence](technical-security.md) · [PR 19 with final CI records](https://github.com/jawirdev/copy-skills/pull/19). Status applies only to this development revision. Passed requires the stated evidence, Failed means observed nonconformance, Blocked means missing evidence or an unmet prerequisite. An outstanding stable gate prevents release.
 
 | Gate | Status | Basis or requirement to reopen |
 |---|---|---|
-| Candidate · technical validation | Passed | Full 3.11 and 3.12 Ubuntu tests, legacy 3.9 planning, native planning and PNG smoke, both renderer pixel checks, isolated validation and profile round trip. Require green final PR jobs for this status to stand. |
+| Candidate · technical validation | Passed | Full 3.11 and 3.12 Ubuntu tests, legacy 3.9 planning, native planning, image and video smoke, both renderer pixel checks, isolated validation and profile round trip. Require green final PR jobs for this status to stand. |
 | Candidate · safety fixtures | Passed | Regression fixtures for publication, consent, offline and redirect handling, scoped paths and clean public diff. Limited to the tested boundary. |
 | Candidate · scope and rollback | Passed | Documented limits, complete folder swap, prior manifest and matching sample bytes. Distribution still held under security. |
 | Stable · technical reliability | Blocked | Short CFR tests passed. Long constrained production, VFR delivery evidence, budget and late recovery outstanding. |
 | Stable · actual editing quality | Blocked | Independent playback, readability and eligible cue review outstanding. |
 | Stable · generalization | Blocked | Public B/G rerun and 12 unseen matched pairs outstanding. |
 | Stable · security and privacy | Failed | M4 vendor patch gap. Independent host canary logs, binary/license review and deployment permissions also blocked. Recheck all before promotion. |
-| Stable · compatibility | Blocked | Native PNG and planning only outside Linux. Two full agent edits, native video where claimed, shaping and fluent review outstanding. |
+| Stable · compatibility | Blocked | Native short video passed on the three tested runners. Two agent edits, broader host coverage, shaping and fluent review outstanding. |
 | Independent sign-off | Blocked | Reviewer and decision pending. Do not tag or distribute. |
 
 ## Candidate entry

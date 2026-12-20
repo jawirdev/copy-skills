@@ -16,9 +16,11 @@ import wave
 from PIL import Image, ImageDraw, ImageFont, features, __version__
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/copy-skills/scripts"))
+import audio
 import finish
 import render_audit
 import roughcut
+import scan
 
 
 def require(ok, detail):
@@ -44,6 +46,11 @@ def inventory():
         print(tool, digest(path), version, flush=True)
         if os.getenv("GITHUB_ACTIONS"):
             require("version 9.1" in version.splitlines()[0], "Review changed build")
+    for label, args, target in (("CAF demux", "-demuxers", "caf"), ("setts BSF", "-bsfs", "setts")):
+        present = target in run("ffmpeg", "-hide_banner", args).decode().split()
+        print(label, "enabled" if present else "disabled")
+        if os.getenv("GITHUB_ACTIONS") and platform.system() == "Linux":
+            require(not present, "Unexpected component "+label)
     print(run("ffmpeg", "-L").decode(errors="replace").splitlines()[:3])
 
 
@@ -94,9 +101,13 @@ def fixture(work):
         raise RuntimeError("Reused occupied output")
     require(digest(final) == result["sha256"], "Output changed")
     require(len(list(work.iterdir())) == 5, "Staging leak")
-    print(json.dumps(dict(frames=result["decoded_frames"], grid_ms=result["max_grid_error_ms"],
+    counts = scan.scan(final, work/"scan")
+    require(counts["frames"] == 48 and counts["audio_windows"] >= 199, "Incomplete native scan")
+    require(audio.onsets(work/"scan")["audio_status"] == "candidate_only", "Lost audio scan")
+    require(audio.measure(final)["audio_status"] == "measured", "Unmeasured audio")
+    print(json.dumps(dict(scan=counts, frames=result["decoded_frames"], grid_ms=result["max_grid_error_ms"],
                           audio=result["audio"], cut_x=[centers[23], centers[24]],
-                          font=font.getname()[0], scratch_files_bytes=sum(f.stat().st_size for f in work.iterdir()),
+                          font=font.getname()[0], scratch_files_bytes=sum(f.stat().st_size for f in work.rglob("*") if f.is_file()),
                           output_preserved=True)))
 
 
@@ -106,4 +117,8 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="Édit 東京 ") as temp:
         print("Available bytes", shutil.disk_usage(temp).free, "logical CPUs", os.cpu_count())
         fixture(Path(temp))
+    if os.name == "posix":
+        import resource
+        divisor = 1024 if sys.platform == "darwin" else 1
+        print("Largest child RSS KiB", round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / divisor))
     print("Native fixture passed, elapsed seconds", round(time.monotonic()-start, 3))

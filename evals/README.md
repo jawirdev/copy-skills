@@ -1,5 +1,7 @@
 # Manual skill evaluations
 
+[9B.1 environment readiness and security hold](environment-readiness.md)
+
 For the [technical and security audit](technical-security.md) see also the [architecture audit](architecture.md) and [release checklist](release-checklist.md). These are proposed behavior checks, not measured results. Run with a supported agent both without the skill and with it, using identical permitted synthetic media and prompts. Record host/model, skill commit, tools, evidence coverage, runtime and output paths. Mark each case pass, fail or blocked with a reason.
 
 | Case | Prompt | Passing behavior |

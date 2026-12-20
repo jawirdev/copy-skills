@@ -21,7 +21,7 @@ cd ffmpeg-9.1
   --enable-protocol=file,pipe --enable-parser=h264,aac,png \
   --enable-muxer=mp4,null,hash,pcm_f32le,rawvideo --enable-demuxer=mov,wav,pcm_f32le,png_pipe,image2 \
   --enable-decoder=png,h264,aac,pcm_s16le,pcm_f32le --enable-encoder=libx264,aac,pcm_s16le,pcm_f32le,rawvideo,wrapped_avframe \
-  --enable-filter=null,anull,scale,format,trim,atrim,concat,fps,setpts,asetpts,setsar,settb,pad,tpad,aresample,aformat,volume,afade,adelay,amix,apad,alimiter,ebur128
+  --enable-filter=null,anull,scale,format,trim,atrim,concat,fps,setpts,asetpts,setsar,settb,pad,tpad,aresample,aformat,volume,afade,adelay,amix,apad,alimiter,ebur128,signalstats,metadata,ametadata,asettb,astats,asetnsamples,silencedetect
 make -j"$(nproc | awk '{print ($1>4 ? 4 : $1)}')" ffmpeg ffprobe > build.log
 ldd ./ffmpeg
 ./ffmpeg -hide_banner -protocols
