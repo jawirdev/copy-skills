@@ -27,7 +27,7 @@ jobs:
       - name: Install media dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation strace
           ffmpeg -version
       - name: Install Python dependencies
         run: |
@@ -40,6 +40,9 @@ jobs:
         run: |
           python -m pip check
           python -m pip list --format=freeze
+      - name: Trace offline synthetic carrier handling
+        if: matrix.python-version == '3.12'
+        run: bash evals/environment/trace.sh
       - name: Run tests
         run: python -B -m unittest discover -s tests -v
 

@@ -32,7 +32,7 @@ jobs:
       - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg strace
           dpkg-query -W ffmpeg libavcodec60 libavformat60
           sha256sum /usr/bin/ffmpeg /usr/bin/ffprobe
           ffmpeg -version
@@ -44,11 +44,39 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=high
           "./node_modules/.bin/$ENGINE" browser ensure
-          find node_modules "$HOME/.cache/hyperframes" -type f \( -name chrome-headless-shell -o -name headless_shell -o -name ffmpeg -o -name ffprobe \) -exec sha256sum {} + 2>/dev/null || true
+          if [ "$ENGINE" = remotion ]; then
+            root=node_modules/.remotion
+            expected=4f6cff93f279fc856ad7eabaa8ebf96d52513ec8bc0808e9896c46768dbf33b7
+            bin=node_modules/@remotion/compositor-linux-x64-gnu
+            sha256sum "$bin"/{ffmpeg,ffprobe,libavcodec.so,libavformat.so}
+            LD_LIBRARY_PATH="$PWD/$bin" "$bin/ffmpeg" -version
+          else
+            root="$HOME/.cache/hyperframes"
+            expected=b47c4d3973e01c41a2cd72b36e44c9140c364fa44739e6cc59faea3c3e769614
+          fi
+          mapfile -t shells < <(find "$root" -type f -name chrome-headless-shell)
+          test "${#shells[@]}" -eq 1
+          echo "$expected  ${shells[0]}" | sha256sum --check
+          "${shells[0]}" --version
       - name: Render and inspect actual fixture
         env:
           ENGINE: ${{ matrix.engine }}
         run: |
           mkdir -p "$RUNNER_TEMP/copy-skills-smoke"
-          python3 skills/copy-skills/scripts/external_render.py "evals/engine-smoke/$ENGINE" "evals/engine-smoke/$ENGINE/plan.json" "$RUNNER_TEMP/copy-skills-smoke/result.mp4" --trusted-project --timeout 300
+          trace="$RUNNER_TEMP/engine-exec.log"
+          trap 'rm -f "$trace"' EXIT
+          strace -f -qq -s 512 -e trace=execve -o "$trace" python3 skills/copy-skills/scripts/external_render.py "evals/engine-smoke/$ENGINE" "evals/engine-smoke/$ENGINE/plan.json" "$RUNNER_TEMP/copy-skills-smoke/result.mp4" --trusted-project --timeout 300
           python3 evals/engine-smoke/check_pixels.py "$RUNNER_TEMP/copy-skills-smoke/result.mp4"
+          grep -q 'chrome-headless-shell".* = 0' "$trace"
+          python3 - "$trace" <<'PY'
+          from pathlib import Path
+          import re, sys
+          commands = set()
+          for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
+              match = re.search(r'execve\("([^"]+)"', line)
+              if match and line.endswith("= 0"):
+                  exe = Path(match[1])
+                  if exe.name in ("ffmpeg", "ffprobe", "remotion", "chrome-headless-shell"):
+                      commands.add(("project" if "node_modules" in exe.parts else "host/cache", exe.name))
+          print("Observed executable origins", sorted(commands))
+          PY
