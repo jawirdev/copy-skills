@@ -4,7 +4,7 @@
 
 Copy Skills is a portable AI skill for studying a reference video and adapting its editing style to new material. It combines a [review protocol](skills/copy-skills/references/analysis.md), a [reusable profile](skills/copy-skills/references/example.json) and a [transfer guide](skills/copy-skills/references/transfer.md).
 
-**0.16.4 development (targeted instruction-only extension).** The 0.16.1 security and blind-test hold remains. Review [security findings and upgrade limits](evals/technical-security.md). See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
+**0.16.5 development (prerequisite reporting fix).** The 0.16.1 security and blind-test hold remains. Review [security findings and upgrade limits](evals/technical-security.md). See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
 
 ## Quick start — no master prompt required
 

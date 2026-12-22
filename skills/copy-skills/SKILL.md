@@ -5,7 +5,7 @@ license: MIT
 compatibility: Media access is needed for evidence-based review. Use Python 3.11+ for media. Offline standard-library planning remains compatible with Python 3.9+. Media tasks may need FFmpeg, ffprobe or Python packages. Check host capabilities.
 metadata:
   author: jawirdev
-  version: "0.16.4"
+  version: "0.16.5"
 ---
 
 # Copy Skills
