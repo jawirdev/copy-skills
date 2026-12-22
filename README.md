@@ -1,10 +1,8 @@
 <p align="center">
-  <img src="docs/assets/character.webp" width="144" height="144" alt="Copy Skills mascot: a charcoal sketch of a character with a black cat and red accents" />
+  <img src="docs/assets/hero.svg" width="900" alt="Copy Skills — Learn the edit. Tell your own story." />
 </p>
 
 <h1 align="center">Copy Skills</h1>
-
-<p align="center"><strong>Learn the edit. Tell your own story.</strong></p>
 
 <p align="center">
   <a href="skills/copy-skills/version.json"><code>v0.16.4 · development</code></a> &nbsp;·&nbsp;
@@ -100,5 +98,18 @@ copy-skills/
 Keep private footage, transcripts, profiles and project outputs out of public contributions. Use assets you have permission to reuse.
 
 ---
+
+## Creator
+
+<p align="center">
+  <img src="docs/assets/sketch-cat.webp" width="180" alt="Charcoal sketch of a sleeping cat beside a stack of books." />
+</p>
+
+<p align="center">
+  <a href="https://www.instagram.com/raka_budi_s/"><img src="docs/assets/instagram.svg" width="190" alt="Instagram @raka_budi_s" /></a>
+  <a href="https://www.tiktok.com/@jawirdesigner"><img src="docs/assets/tiktok.svg" width="190" alt="TikTok @jawirdesigner" /></a>
+</p>
+
+<p align="center"><a href="https://www.instagram.com/raka_budi_s/">Instagram</a> · <a href="https://www.tiktok.com/@jawirdesigner">TikTok</a></p>
 
 <p align="center">Built by <a href="https://github.com/jawirdev">jawirdev</a> · <a href="LICENSE">MIT license</a></p>

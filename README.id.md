@@ -1,10 +1,8 @@
 <p align="center">
-  <img src="docs/assets/character.webp" width="144" height="144" alt="Copy Skills mascot: a charcoal sketch of a character with a black cat and red accents" />
+  <img src="docs/assets/hero.id.svg" width="900" alt="Copy Skills — Pelajari gaya editingnya. Ceritakan kisahmu sendiri." />
 </p>
 
 <h1 align="center">Copy Skills</h1>
-
-<p align="center"><strong>Pelajari gaya editingnya. Ceritakan kisahmu sendiri.</strong></p>
 
 <p align="center">
   <a href="skills/copy-skills/version.json"><code>v0.16.4 · development</code></a> &nbsp;·&nbsp;
@@ -100,5 +98,18 @@ copy-skills/
 Jaga footage privat, transkrip, profil dan hasil proyek di luar kontribusi publik. Gunakan aset yang diizinkan.
 
 ---
+
+## Kreator
+
+<p align="center">
+  <img src="docs/assets/sketch-cat.webp" width="180" alt="Ilustrasi sketsa kucing tidur di dekat tumpukan buku." />
+</p>
+
+<p align="center">
+  <a href="https://www.instagram.com/raka_budi_s/"><img src="docs/assets/instagram.svg" width="190" alt="Instagram @raka_budi_s" /></a>
+  <a href="https://www.tiktok.com/@jawirdesigner"><img src="docs/assets/tiktok.svg" width="190" alt="TikTok @jawirdesigner" /></a>
+</p>
+
+<p align="center"><a href="https://www.instagram.com/raka_budi_s/">Instagram</a> · <a href="https://www.tiktok.com/@jawirdesigner">TikTok</a></p>
 
 <p align="center">Dibuat oleh <a href="https://github.com/jawirdev">jawirdev</a> · <a href="LICENSE">Lisensi MIT</a></p>

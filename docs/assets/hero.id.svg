@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
+<title id="title">Copy Skills</title><desc id="desc">Pelajari gaya editingnya. Ceritakan kisahmu sendiri.</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 2.4px; fill: #a72230; }
+  .heading { font-size: 66px; font-weight: 800; letter-spacing: -3.4px; fill: #202124; }
+  .sub { font-size: 21px; font-weight: 500; fill: #4a4b50; }
+  .small { font-size: 12px; font-weight: 600; letter-spacing: .8px; fill: #55565b; }
+  .track { fill: #e8e8ea; }
+  .red { fill: #d3293b; }
+</style>
+<rect x="1" y="1" width="898" height="298" rx="24" fill="#f9f9fa" stroke="#d8d8dc"/>
+<path d="M37 0H863" stroke="#d3293b" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(42 43)">
+<text class="eyebrow" x="0" y="13">JAWIRDEV / OPEN SOURCE</text>
+<text class="heading" x="-2" y="84">Copy Skills</text>
+<text class="sub" x="0" y="121">Pelajari gaya editingnya.</text>
+<text class="sub" x="0" y="148">Ceritakan kisahmu sendiri.</text>
+<rect x="0" y="176" width="134" height="32" rx="16" fill="#202124"/><text x="67" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">AI EDITING SKILL</text>
+<text class="small" x="149" y="196">ANALYZE / ADAPT / VERIFY</text>
+</g>
+<g transform="translate(598 27)">
+<rect x="0" y="0" width="268" height="246" rx="17" fill="#fff" stroke="#e3e3e6"/>
+<rect x="12" y="12" width="244" height="178" rx="11" fill="#fafafa"/>
+<image x="54" y="14" width="160" height="174" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/webp;base64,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"/>
+<path d="M20 200H248" stroke="#e7e7e9"/>
+<rect class="track" x="20" y="210" width="228" height="5" rx="2.5"/>
+<rect class="red" x="20" y="210" width="97" height="5" rx="2.5"/>
+<circle cx="117" cy="212.5" r="4" fill="#d3293b"/>
+<rect class="track" x="20" y="225" width="52" height="5" rx="2.5"/><rect class="track" x="77" y="225" width="69" height="5" rx="2.5"/><rect class="track" x="151" y="225" width="97" height="5" rx="2.5"/>
+</g>
+</svg>
