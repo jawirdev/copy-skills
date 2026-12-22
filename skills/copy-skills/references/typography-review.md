@@ -2,6 +2,8 @@
 
 Use only the relevant checks. Match a type role rather than blindly choosing a font from the reference or inventing an exact name. First prefer confirmed metadata or licensed supplied fonts. Keep required wording intact.
 
+If the supplied or local font pool does not provide an adequate match, use [font discovery](font-discovery.md) before accepting a weak substitute. Candidate acquisition and visual comparison are distinct; neither a catalogue listing nor the best local rank proves fidelity.
+
 ## Compare several clean specimens
 
 Use 2–6 different, correctly transcribed words or short lines of the same role, avoiding motion blur, overlaid ink, cut-off glyphs, and mixed font faces. Use the optional local multi-sample helper when exact identification is unknown. Create a private manifest; paths may be relative to the manifest. Example values are fictional:

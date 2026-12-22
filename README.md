@@ -4,7 +4,7 @@
 
 Copy Skills is a portable AI skill for studying a reference video and adapting its editing style to new material. It combines a [review protocol](skills/copy-skills/references/analysis.md), a [reusable profile](skills/copy-skills/references/example.json) and a [transfer guide](skills/copy-skills/references/transfer.md).
 
-**0.16.5 development (prerequisite reporting fix).** The 0.16.1 security and blind-test hold remains. Review [security findings and upgrade limits](evals/technical-security.md). See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
+**0.16.5 development (prerequisite reporting and font discovery fixes).** The 0.16.1 security and blind-test hold remains. Review [security findings and upgrade limits](evals/technical-security.md). See the [architecture and compatibility changes](evals/architecture.md) and [release checklist](evals/release-checklist.md). Upgrade the whole folder together. Preview now enforces the [supported frame grid](skills/copy-skills/references/render-reliability.md) and requires a destination with hard-link support.
 
 ## Quick start — no master prompt required
 
@@ -98,6 +98,8 @@ python3 -B -m unittest discover -s tests -v
 3. Supply one square-pixel SDR source per contiguous S shot in timeline order. The silent MP4 preview fits media with black padding, starts clips at zero and freezes the last frame when needed. It omits overlays, transitions and audio. Use an editor or a render-capable assistant for finishing.
 
 ## Match typography and effects
+
+If local candidates are inadequate, use [font discovery](skills/copy-skills/references/font-discovery.md) for independent research, licensing and visual comparison. The source list is a starting point, not a limit. No bundled font library or automatic downloader is required.
 
 > Compare my reference and previous cut at corresponding moments. Test local fonts with the same word, measure the layers, correct the most visible deviations and recheck the encoded result. Identify remaining approximations.
 

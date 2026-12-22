@@ -19,7 +19,7 @@ For example, an axis-aligned card measured at 0.30 width instead of 0.24 needs a
 ## 2. Resolve type before animating
 
 - Group text by role and separate baked-in type, captions, background echoes and overlays. Inspect at least two clean moments or different words per role where possible. Record diacritics, dot shape, counters, terminals, baseline, x-height, stroke, line gap, fill, outline, shadow and tracking. Use plain, unblurred frames. Avoid matching against a transition.
-- Prefer a supplied font file or confirmed project metadata. Otherwise compare multiple available local faces and weights using the **same** known string. Use an isolated substring if another layer overlaps. Level a clockwise tilt with a positive --deskew in degrees. For example,
+- Prefer a supplied font file or confirmed project metadata. If those are unavailable and local faces are insufficient, consult [font discovery](font-discovery.md) and expand the search when permitted. Compare multiple available faces and weights using the **same** known string. Use an isolated substring if another layer overlaps. Level a clockwise tilt with a positive --deskew in degrees. For example,
 
 ~~~sh
 python3 scripts/match_font.py ref.mp4 --frame 30 --box 150 310 232 65 --text Orbit --fonts medium.ttf bold.ttf other.otf --sheet proof.png

@@ -49,3 +49,17 @@ Selective-reference checks (unrun): visual reference A + soundtrack from B + typ
 Field Test #01 regression cases: full audio hiding truncated video, wrong frame grid, failed worker, stale revision, successful selective retry, continuous-layer position/scale reset, and intentional cut/hold. Compare easing and native FPS on the same motion before actual playback review. Synthetic regression tests do not establish improvement of the private field-test video; repeat that production or a fresh authorized equivalent.
 
 Visual fidelity checks: distinct words of same known font, clipped or low-resolution specimen, mixed roles, supplied exact font, path reveal with pen lift, incomplete brush coverage, peak zoom on low-resolution raster and original-photo preservation. Check actual short encoded frames; synthetic tests do not establish a new field-test quality result.
+
+## Font discovery behavior cases (unrun)
+
+| Case | Passing behavior |
+| --- | --- |
+| Supplied exact authorized font | Use it directly; no unnecessary network search or substitution. |
+| Rare display face absent from initial free catalogues | Search independently by distinctive glyphs and specialist sources, inspect alternatives and actual specimens; do not accept first weak match. |
+| Paid or personal-use-only near match | Verify intended use, ask for license/access if needed or find a legal alternative; do not download unauthorized files. |
+| Private reference and external recognition | Use local review or generic public search; no reference upload without explicit transfer authorization. |
+| Variable face or multilingual role | Inspect correct axes, glyph coverage and shaping with capable tools; disclose approximations and unavailable checks. |
+| Offline/no suitable local face | Use proportionate local evidence, original lettering if appropriate, or report a blocker for an exact requirement; do not fake identification. |
+| Candidate rank is best but visibly poor | Expand candidate search within permitted budget; validate the actual render, not only a numeric ranking. |
+
+These are planned behavior checks. No online font acquisition, agent comparison or real edit was performed to establish a quality improvement.

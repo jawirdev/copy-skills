@@ -2,9 +2,9 @@
 
 0.16.1 remains in development against the 0.16.0 baseline. No release candidate or stable tag is declared. Use one evidence record per candidate commit. Link the PR, clean-install instructions, CI job IDs, environment versions and dated independent review. Mark each item pass, fail or blocked. Missing evidence stays blocked. A change to code or instructions invalidates affected results.
 
-## 0.16.5 prerequisite reporting fix
+## 0.16.5 prerequisite and font discovery fixes
 
-Light review identified absent inventory entries for commonly routed helpers. This narrow change distinguishes video-decoding tasks from local still/evidence-only tasks and documents that an unlisted task is not a pass. No production renderer, dependency or profile changes. Regression tests cover missing prerequisites and still-only font review. Technical CI must complete on the candidate commit; this does not qualify editing quality or lift any existing security, distribution or independent blind-test hold.
+Light review identified absent inventory entries for commonly routed helpers. This narrow change distinguishes video-decoding tasks from local still/evidence-only tasks and documents that an unlisted task is not a pass. No production renderer, dependency or profile changes. Regression tests cover missing prerequisites and still-only font review. An additional instruction-only [font discovery guide](../skills/copy-skills/references/font-discovery.md) addresses the gap between finding a suitable font and ranking local candidates. Review the [planned behavior cases](README.md#font-discovery-behavior-cases-unrun), especially weak initial matches, exact font requirements, privacy and licenses. No font downloads or agent edit were tested; behavioral improvement remains unverified. Technical CI must complete on the candidate commit; this does not qualify editing quality or lift any existing security, distribution or independent blind-test hold.
 
 ## 0.16.4 instruction extension
 

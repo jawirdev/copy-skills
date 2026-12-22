@@ -6,7 +6,7 @@ Copy Skills membantu AI mempelajari video referensi dan menerapkan teknik editin
 
 [English guide](README.md) · [Instruksi skill](skills/copy-skills/SKILL.md) · [Contoh profil](skills/copy-skills/references/example.json) · [MIT](LICENSE)
 
-**Versi pengembangan 0.16.5 (perbaikan pemeriksaan prasyarat).** Penahanan distribusi dan blind test v0.16.1 tetap berlaku. Baca [audit keamanan dan batas pembaruan](evals/technical-security.md). Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
+**Versi pengembangan 0.16.5 (perbaikan prasyarat dan pencarian font).** Penahanan distribusi dan blind test v0.16.1 tetap berlaku. Baca [audit keamanan dan batas pembaruan](evals/technical-security.md). Lihat [perubahan arsitektur](evals/architecture.md) dan [kriteria rilis](evals/release-checklist.md). Perbarui seluruh folder sekaligus. Pratinjau kini mengikuti [batas FPS, dimensi dan durasi](skills/copy-skills/references/render-reliability.md) serta memerlukan penyimpanan yang mendukung hard link.
 
 ## Mulai tanpa ribet
 
@@ -124,3 +124,6 @@ Semua skrip berjalan lokal. Profil menyimpan keputusan editing untuk dipakai kem
 ## Kontribusi
 
 Jalankan `python3 -B -m unittest discover -s tests -v` dari folder utama. Sertakan contoh sintetis yang dapat diulang ketika melaporkan bug. Hindari mengunggah materi pribadi, transkrip, atau file klien. Lisensi [MIT](LICENSE) berlaku untuk proyek ini. Gunakan aset yang memang boleh kamu gunakan.
+
+
+Untuk font yang belum cocok, gunakan [panduan pencarian font adaptif](skills/copy-skills/references/font-discovery.md). AI dapat mencari di luar daftar sumber, memeriksa lisensi, dan membandingkan kandidat sebelum memilih. Tidak ada koleksi font atau downloader otomatis bawaan.
