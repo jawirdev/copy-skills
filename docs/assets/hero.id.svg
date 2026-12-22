@@ -9,8 +9,8 @@
   .track { fill: #e8e8ea; }
   .red { fill: #d3293b; }
 </style>
-<rect x="1" y="1" width="898" height="298" rx="24" fill="#f9f9fa" stroke="#d8d8dc"/>
-<path d="M37 0H863" stroke="#d3293b" stroke-width="4" stroke-linecap="round"/>
+<rect x="1" y="1" width="898" height="298" rx="24" fill="#ffffff" stroke="#d8d8dc"/>
+<g fill="none" stroke="#d3293b" stroke-linecap="round"><path d="M37 7Q450 2 863 7" stroke-width="2.6"/><path d="M42 10Q451 5 858 9" stroke-width="1" opacity=".55"/></g>
 <g transform="translate(42 43)">
 <text class="eyebrow" x="0" y="13">JAWIRDEV / OPEN SOURCE</text>
 <text class="heading" x="-2" y="84">Copy Skills</text>
