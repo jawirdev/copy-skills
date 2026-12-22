@@ -22,6 +22,16 @@ def inventory():
         "layers": media + ("PIL", "numpy"),
         "beats": media + ("librosa", "numpy"),
         "motion": ("cv2", "numpy", "PIL"),
+        # Distinguish media decoding from already-reviewed local evidence.
+        "measure": ("ffmpeg", "PIL"),
+        "match_font": ("ffmpeg", "PIL", "numpy"),
+        "font_review_stills": ("PIL", "numpy"),
+        "font_review_video": ("ffmpeg", "PIL", "numpy"),
+        "pacing_video": ("ffmpeg",),
+        "pacing_reviewed": (),
+        "audio_measure": media,
+        "audio_onsets": (), "audio_sync": (), "audio_cues": (),
+        "retime": (), "fit_holds": (), "motion_quality": (),
     }
     detected = {k for k, v in tools.items() if v}
     detected.update(k for k, v in modules.items() if v == "discoverable")

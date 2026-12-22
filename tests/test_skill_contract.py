@@ -77,3 +77,14 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("do not activate hooks", guide)
         self.assertIn("No automatic paid CLI/API fallback", guide)
         self.assertIn("mark quality unverified", guide)
+
+    def test_font_discovery_routing_and_boundaries(self):
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        guide = (SKILL / "references/font-discovery.md").read_text(encoding="utf-8")
+        typography = (SKILL / "references/typography-review.md").read_text(encoding="utf-8")
+        self.assertIn("references/font-discovery.md", entry)
+        self.assertIn("font-discovery.md", typography)
+        self.assertIn("Search outside this list", guide)
+        self.assertIn("explicit authorization for that transfer", guide)
+        self.assertIn("not a cap on discovery", guide)
+        self.assertIn("instead of silently substituting", guide)
